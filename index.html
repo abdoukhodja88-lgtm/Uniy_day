@@ -1,1 +1,1716 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniDay - يوني داي</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --purple: #a855f7;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --cyan: #06b6d4;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 24px; }
+
+    /* شاشة تسجيل الدخول */
+    #login-screen {
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      min-height: 100vh; padding: 24px; text-align: center;
+    }
+    .login-box {
+      background: var(--card); padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 360px;
+      border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .login-box h1 { font-size: 1.7rem; margin-bottom: 6px; color: #93c5fd; }
+    .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.5; }
+    .google-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: #ffffff; color: #1f2937; font-weight: bold; font-size: 1rem; cursor: pointer;
+    }
+    .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .google-btn:active:not(:disabled) { transform: scale(0.98); }
+    .auth-msg {
+      margin-top: 14px; font-size: 0.82rem; color: #fca5a5; line-height: 1.45; display: none;
+    }
+
+    /* الواجهة الرئيسية */
+    #app-screen { display: none; padding: 16px; max-width: 520px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .header-title-row { display: flex; align-items: center; gap: 8px; }
+    header h2 { font-size: 1.35rem; color: #f8fafc; }
+    .sync-pill {
+      font-size: 0.7rem; padding: 2px 8px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .date-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .logout-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;
+    }
+
+    /* شريط البروفيل الشخصي */
+    .profile-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 14px; margin-bottom: 14px; cursor: pointer; transition: 0.2s;
+    }
+    .profile-bar:active { transform: scale(0.98); background: var(--card-hover); }
+    .profile-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .profile-avatar {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--primary); background: #0f172a;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+    }
+    .profile-info { min-width: 0; }
+    .profile-name { font-weight: 700; font-size: 0.98rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-uni { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .profile-edit-tag { font-size: 0.75rem; color: #93c5fd; background: rgba(59,130,246,0.15); padding: 4px 9px; border-radius: 8px; flex-shrink: 0; }
+
+    .avatar-preview-row {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; transition: 0.2s;
+    }
+    .clickable { cursor: pointer; }
+    .clickable:active { transform: scale(0.96); }
+
+    /* 1. البطاقة الذكية الكبيرة */
+    .hero-card {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e3a8a 100%);
+      border: 1px solid #60a5fa;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; }
+    .hero-label { font-size: 0.82rem; color: rgba(255, 255, 255, 0.85); font-weight: 600; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: bold;
+      background: rgba(255, 255, 255, 0.2); color: #ffffff; backdrop-filter: blur(4px);
+    }
+    .smart-subject { font-size: 1.7rem; font-weight: 800; color: #ffffff; }
+    .hero-meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .meta-pill {
+      background: rgba(15, 23, 42, 0.32); border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+      color: #ffffff; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* ===== بطاقة المهام والواجبات ===== */
+    .tasks-card {
+      background: linear-gradient(145deg, #312e81 0%, #1e1b4b 100%);
+      border: 1px solid #818cf8;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(49, 46, 129, 0.4);
+    }
+    .tasks-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tasks-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .tasks-title-wrap h3 { font-size: 1.05rem; color: #ffffff; }
+    .tasks-count-pill {
+      background: rgba(255, 255, 255, 0.18); color: #e0e7ff;
+      font-size: 0.72rem; font-weight: bold; padding: 3px 9px; border-radius: 20px;
+    }
+    .tasks-header-btns { display: flex; align-items: center; gap: 6px; }
+    .notif-icon-btn {
+      background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.5);
+      width: 34px; height: 34px; border-radius: 10px; font-size: 0.95rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .toggle-task-form-btn {
+      background: #6366f1; color: #ffffff; border: 1px solid #a5b4fc;
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; cursor: pointer;
+    }
+    .toggle-task-form-btn:active { transform: scale(0.95); }
+
+    .task-form {
+      display: none; flex-direction: column; gap: 10px; margin-bottom: 14px;
+      background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 12px; border-radius: 14px;
+    }
+    .task-row { display: flex; gap: 8px; align-items: flex-end; }
+    .field-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 0.78rem; color: #c7d2fe; padding-right: 2px; }
+
+    input, select, textarea {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.35); color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; width: 100%;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .btn {
+      background: var(--primary); color: white; border: none; padding: 10px 14px;
+      border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.85rem;
+    }
+    .btn-accent { background: var(--accent); color: #064e3b; }
+    .btn-purple { background: var(--purple); color: white; }
+    .btn-cyan { background: var(--cyan); color: #083344; }
+    .btn-rose { background: var(--rose); color: white; }
+    .btn-danger { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.55); padding: 11px 12px; border-radius: 12px; margin-bottom: 8px;
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-right: 4px solid #818cf8; transition: 0.2s;
+    }
+    .task-item:last-child { margin-bottom: 0; }
+    .task-item.urgent { border-right-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
+    .task-item.done { border-right-color: var(--accent); background: rgba(16, 185, 129, 0.16); }
+    .done-badge {
+      display: inline-block; background: rgba(16, 185, 129, 0.25); color: #6ee7b7;
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; margin-right: 6px; font-weight: bold;
+    }
+    .task-info { flex: 1; }
+    .task-title { font-weight: bold; font-size: 0.94rem; color: #ffffff; }
+    .task-date { font-size: 0.76rem; color: #c7d2fe; margin-top: 3px; }
+    .task-actions { display: flex; gap: 6px; }
+    .done-btn {
+      background: var(--accent); color: #022c22; border: none; padding: 6px 10px;
+      border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
+    }
+    .undo-btn {
+      background: rgba(255, 255, 255, 0.18); color: #ffffff; border: none; padding: 6px 10px;
+      border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
+    }
+
+    /* شريط أدواتي + زر الإضافة (+) */
+    .section-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; padding: 0 2px;
+    }
+    .section-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+    .add-widget-btn {
+      background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5);
+      width: 32px; height: 32px; border-radius: 10px; font-size: 1.25rem; font-weight: bold;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1;
+    }
+    .add-widget-btn:active { transform: scale(0.92); background: var(--primary); color: white; }
+
+    /* صف البطاقات الأساسية */
+    .sub-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;
+    }
+    .extra-grid {
+      display: none; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    .mini-card {
+      height: 114px; border-radius: 16px; padding: 12px 8px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    .card-green { background: linear-gradient(135deg, #059669 0%, #064e3b 100%); border: 1px solid #34d399; }
+    .card-amber { background: linear-gradient(135deg, #d97706 0%, #78350f 100%); border: 1px solid #fbbf24; }
+    .card-purple { background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border: 1px solid #c084fc; }
+    .card-cyan { background: linear-gradient(135deg, #0891b2 0%, #164e63 100%); border: 1px solid #22d3ee; }
+    .card-rose { background: linear-gradient(135deg, #e11d48 0%, #881337 100%); border: 1px solid #fb7185; }
+    .mini-icon { font-size: 1.25rem; }
+    .mini-num { font-size: 1.45rem; font-weight: 800; color: #ffffff; line-height: 1; }
+    .mini-title { font-size: 0.78rem; font-weight: bold; color: rgba(255, 255, 255, 0.92); }
+
+    /* النوافذ بملء الشاشة */
+    .fullscreen-modal {
+      display: none; position: fixed; inset: 0; background: var(--bg);
+      z-index: 100; overflow-y: auto; padding: 14px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .class-row, .note-row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .class-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .note-body { font-size: 0.88rem; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5; }
+    .class-type {
+      font-size: 0.75rem; font-weight: bold; padding: 3px 8px; border-radius: 6px;
+      background: rgba(59, 130, 246, 0.2); color: #93c5fd; margin-right: 6px;
+    }
+    .form-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .alert-banner {
+      display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger);
+      color: #fca5a5; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.85rem;
+    }
+
+    /* ===== جدول التوقيت الأسبوعي الملون ===== */
+    .timetable-wrap {
+      overflow-x: auto; border-radius: 14px; border: 1px solid var(--border);
+      background: #0b1220; padding-bottom: 6px;
+    }
+    table.timetable {
+      width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 5px;
+      direction: ltr;
+    }
+    table.timetable th {
+      background: #1e293b; color: #e2e8f0; font-size: 0.8rem; padding: 12px 6px;
+      border-radius: 8px; text-align: center; white-space: nowrap;
+    }
+    table.timetable th.editable-time { cursor: pointer; border: 1px solid transparent; transition: 0.15s; }
+    table.timetable th.editable-time:hover, table.timetable th.editable-time:active {
+      border-color: #38bdf8; background: #273549;
+    }
+    table.timetable td.day-col {
+      background: #1e293b; color: #93c5fd; font-weight: bold; font-size: 0.82rem;
+      text-align: center; padding: 8px 6px; border-radius: 8px; width: 82px;
+      position: sticky; left: 0; z-index: 2;
+    }
+    table.timetable td.slot-cell {
+      background: rgba(30, 41, 59, 0.45); border: 1px dashed #334155; border-radius: 10px;
+      height: 78px; min-width: 112px; padding: 6px; vertical-align: middle; text-align: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    table.timetable td.slot-cell:active { transform: scale(0.96); }
+    table.timetable td.slot-cell.filled { border-style: solid; border-width: 1.5px; }
+    .slot-empty { color: #475569; font-size: 1.2rem; font-weight: bold; }
+    .slot-subj { font-size: 0.78rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .slot-type {
+      display: inline-block; font-size: 0.65rem; font-weight: bold;
+      padding: 1px 6px; border-radius: 5px; margin-top: 4px;
+      background: rgba(0,0,0,0.28); color: #fff;
+    }
+    .slot-room { font-size: 0.68rem; color: rgba(255,255,255,0.88); margin-top: 3px; }
+
+    .legend {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 0.76rem; color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    /* ===== حاسبة المعدل + بطاقة عداد الامتحانات الذكية ===== */
+    .moyenne-banner, .exam-hero-banner {
+      background: linear-gradient(135deg, #0891b2, #164e63); border: 1px solid #22d3ee;
+      border-radius: 18px; padding: 18px 14px; text-align: center; margin-bottom: 14px;
+      transition: 0.3s;
+    }
+    .exam-hero-banner {
+      background: linear-gradient(135deg, #e11d48, #881337); border-color: #fb7185;
+    }
+    .moyenne-banner.pass {
+      background: linear-gradient(135deg, #059669, #064e3b); border-color: #34d399;
+    }
+    .moyenne-banner.excellent {
+      background: linear-gradient(135deg, #d97706, #78350f); border-color: #fbbf24;
+    }
+    .moyenne-banner.fail {
+      background: linear-gradient(135deg, #dc2626, #7f1d1d); border-color: #f87171;
+    }
+    .moyenne-val { font-size: 2.3rem; font-weight: 800; color: #ffffff; margin: 4px 0; }
+    .moyenne-status {
+      display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: bold;
+      background: rgba(0, 0, 0, 0.25); color: #ffffff; margin-bottom: 6px;
+    }
+    .moyenne-remark {
+      font-size: 0.88rem; color: rgba(255, 255, 255, 0.95); font-weight: 600; margin-top: 6px; line-height: 1.45;
+    }
+    .calc-btn {
+      width: 100%; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+      border: 1px solid #34d399; cursor: pointer; margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+    }
+    .calc-btn:active { transform: scale(0.98); }
+
+    /* توقيع المطور </> Developed by A.K */
+    .ak-footer {
+      margin-top: 22px; text-align: center;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .ak-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(51, 65, 85, 0.85);
+      padding: 6px 14px; border-radius: 20px; font-size: 0.74rem; color: var(--muted);
+      direction: ltr; font-family: monospace; letter-spacing: 0.3px;
+    }
+    .ak-code-icon { color: #60a5fa; font-weight: bold; }
+    .ak-name { color: #e2e8f0; font-weight: bold; }
+
+    /* النوافذ المنبثقة */
+    .popup-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 200; justify-content: center; align-items: center; padding: 16px;
+    }
+    .popup-box {
+      background: var(--card); border: 1px solid var(--primary); border-radius: 18px;
+      padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .widget-option {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شاشة تسجيل الدخول بحساب Google -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>🎓 UniDay</h1>
+      <p id="login-subtitle">يوني داي — سجّل دخولك لحفظ توقيتك، واجباتك، وملاحظاتك في السحابة.</p>
+      <button id="google-login-btn" class="google-btn" onclick="loginWithGoogle()">
+        <span>🔵</span> الدخول بحساب Google
+      </button>
+      <div id="auth-error-msg" class="auth-msg"></div>
+      <div class="ak-footer" style="margin-top:18px;">
+        <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. الواجهة الرئيسية -->
+  <div id="app-screen">
+    <header>
+      <div>
+        <div class="header-title-row">
+          <h2>🎓 UniDay</h2>
+          <span id="sync-status" class="sync-pill">☁️ جاهز</span>
+        </div>
+        <div class="date-sub" id="today-label"></div>
+      </div>
+      <button class="logout-btn" onclick="logout()">خروج</button>
+    </header>
+
+    <!-- البروفيل الشخصي -->
+    <div class="profile-bar" onclick="openProfileModal()">
+      <div class="profile-left">
+        <div id="profile-avatar-wrap" class="profile-avatar">👤</div>
+        <div class="profile-info">
+          <div class="profile-name" id="disp-student-name">أضف اسمك هنا</div>
+          <div class="profile-uni" id="disp-student-uni">اضغط لإضافة الجامعة والتخصص</div>
+        </div>
+      </div>
+      <span class="profile-edit-tag">تعديل</span>
+    </div>
+
+    <div id="urgent-banner" class="alert-banner"></div>
+
+    <!-- 1. البطاقة الذكية الكبيرة -->
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="hero-label">⚡ الحصة القادمة</span>
+        <span class="badge" id="smart-day-badge">التوقيت</span>
+      </div>
+      <div class="smart-subject" id="smart-subject">لا توجد حصص</div>
+      <div class="hero-meta-row" id="smart-meta">
+        <span class="meta-pill">أضف توقيتك الأسبوعي ليظهر هنا</span>
+      </div>
+    </div>
+
+    <!-- 2. بطاقة المهام والواجبات -->
+    <div class="tasks-card">
+      <div class="tasks-header">
+        <div class="tasks-title-wrap">
+          <h3>📝 المهام والواجبات</h3>
+          <span class="tasks-count-pill" id="tasks-pending-badge">0 متبقية</span>
+        </div>
+        <div class="tasks-header-btns">
+          <button class="notif-icon-btn" title="تفعيل الإشعارات" onclick="enableNotifications()">🔔</button>
+          <button class="toggle-task-form-btn" id="toggle-task-btn" onclick="toggleTaskForm()">+ واجب</button>
+        </div>
+      </div>
+
+      <div id="task-form-box" class="task-form">
+        <div class="field-group">
+          <label class="field-label">اسم الواجب أو المهمة:</label>
+          <input type="text" id="task-title" placeholder="مثلاً: TP Physique أو واجب بايتون...">
+        </div>
+        <div class="task-row">
+          <div class="field-group">
+            <label class="field-label">📅 تاريخ التسليم:</label>
+            <input type="date" id="task-date">
+          </div>
+          <button class="btn btn-accent" style="width:auto; white-space:nowrap; height:42px;" onclick="addTask()">حفظ ✓</button>
+        </div>
+      </div>
+
+      <div id="tasks-list"></div>
+    </div>
+
+    <!-- 3. شريط أدواتي مع زر (+) -->
+    <div class="section-bar">
+      <span class="section-title">أدواتي الدراسية</span>
+      <button class="add-widget-btn" title="إضافة أدوات" onclick="openWidgetsModal()">+</button>
+    </div>
+
+    <!-- ثلاث بطاقات أساسية -->
+    <div class="sub-grid">
+      <div class="mini-card card-green clickable" onclick="openDailyModal()">
+        <span class="mini-icon">📚</span>
+        <div class="mini-num" id="daily-count">0</div>
+        <div class="mini-title">حصص اليوم</div>
+      </div>
+
+      <div class="mini-card card-amber clickable" onclick="openWeeklyModal()">
+        <span class="mini-icon">📅</span>
+        <div class="mini-num" id="weekly-count">0</div>
+        <div class="mini-title">التوقيت الأسبوعي</div>
+      </div>
+
+      <div class="mini-card card-purple clickable" onclick="openNotesModal()">
+        <span class="mini-icon">📓</span>
+        <div class="mini-num" id="notes-count">0</div>
+        <div class="mini-title">الملاحظات</div>
+      </div>
+    </div>
+
+    <!-- البطاقات الإضافية الاختيارية -->
+    <div id="extra-widgets-grid" class="extra-grid">
+      <div id="widget-card-moyenne" class="mini-card card-cyan clickable" style="display:none;" onclick="openMoyenneModal()">
+        <span class="mini-icon">🧮</span>
+        <div class="mini-num" id="moyenne-preview">--</div>
+        <div class="mini-title">حساب المعدل</div>
+      </div>
+
+      <div id="widget-card-exams" class="mini-card card-rose clickable" style="display:none;" onclick="openExamsModal()">
+        <span class="mini-icon">⏳</span>
+        <div class="mini-num" id="exams-preview">--</div>
+        <div class="mini-title">عدّاد الامتحانات</div>
+      </div>
+    </div>
+
+    <!-- التوقيع الشخصي </> Developed by A.K -->
+    <div class="ak-footer">
+      <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل البروفيل الشخصي -->
+  <div id="profile-overlay" class="popup-overlay">
+    <div class="popup-box">
+      <h3 style="color:#93c5fd;">👤 الملف الشخصي</h3>
+
+      <div class="avatar-preview-row">
+        <div id="modal-avatar-preview" class="profile-avatar">👤</div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+          <input type="file" id="prof-img-input" accept="image/*" style="padding:6px; font-size:0.8rem;" onchange="handleProfileImage(event)">
+          <button id="remove-avatar-btn" class="btn btn-danger" style="display:none; width:fit-content;" onclick="removeProfileImage()">🗑️ حذف الصورة</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">اسم الطالب:</label>
+        <input type="text" id="prof-name-input" placeholder="مثلاً: عبد النور...">
+      </div>
+      <div class="field-group">
+        <label class="field-label">الجامعة والتخصص:</label>
+        <input type="text" id="prof-uni-input" placeholder="مثلاً: جامعة عنابة - روبوتيك">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <button class="btn btn-accent" style="flex:1;" onclick="saveProfile()">حفظ ✓</button>
+        <button class="btn btn-outline" onclick="closePopup('profile-overlay')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة زر (+) لإضافة أو إزالة البطاقات الاختيارية -->
+  <div id="widgets-overlay" class="popup-overlay">
+    <div class="popup-box">
+      <h3 style="color:#93c5fd;">➕ إضافة بطاقات للواجهة</h3>
+      <p style="font-size:0.8rem; color:var(--muted);">اختر الأدوات التي تريد إظهارها مع باقي البطاقات:</p>
+
+      <div class="widget-option">
+        <div>
+          <div style="font-weight:bold;">🧮 حساب المعدل</div>
+          <div style="font-size:0.75rem; color:var(--muted);">حساب المعدل الفصلي بالمعاملات</div>
+        </div>
+        <button id="toggle-moyenne-btn" class="btn" onclick="toggleWidget('moyenne')">إضافة +</button>
+      </div>
+
+      <div class="widget-option">
+        <div>
+          <div style="font-weight:bold;">⏳ عدّاد الامتحانات</div>
+          <div style="font-size:0.75rem; color:var(--muted);">الأيام المتبقية لبداية الامتحانات + تذكير يومي</div>
+        </div>
+        <button id="toggle-exams-btn" class="btn" onclick="toggleWidget('exams')">إضافة +</button>
+      </div>
+
+      <button class="btn btn-outline" onclick="closePopup('widgets-overlay')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- 3. شاشة كاملة: الحصص اليومية -->
+  <div id="daily-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2 id="daily-modal-title">حصص اليوم</h2>
+      <button class="btn btn-outline" onclick="closeModal('daily-modal')">إغلاق ✕</button>
+    </div>
+    <div id="daily-list"></div>
+  </div>
+
+  <!-- 4. شاشة كاملة: التوقيت الأسبوعي -->
+  <div id="weekly-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2>📅 التوقيت الأسبوعي</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-danger" onclick="clearSchedule()">🗑️ تفريغ</button>
+        <button class="btn btn-outline" onclick="closeModal('weekly-modal')">رجوع</button>
+      </div>
+    </div>
+
+    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+      💡 اضغط على <strong>أي خانة</strong> لتعديل المادة والقاعة، واضغط على <strong>الساعة في الأعلى</strong> لتغيير أوقات الدراسة.
+    </p>
+
+    <div class="timetable-wrap">
+      <table class="timetable" id="timetable-grid"></table>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:#2563eb;"></span> Cours (محاضرة)</span>
+      <span class="legend-item"><span class="dot" style="background:#059669;"></span> TD / Tut</span>
+      <span class="legend-item"><span class="dot" style="background:#7c3aed;"></span> TP / Lab</span>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل حصة في الجدول -->
+  <div id="cell-editor-overlay" class="popup-overlay">
+    <div class="popup-box">
+      <h3 id="editor-title" style="color:#93c5fd;">تعديل الحصة</h3>
+      <div class="field-group">
+        <label class="field-label">اسم المادة (Module):</label>
+        <input type="text" id="ed-subject" placeholder="مثلاً: Waves & Vibrations">
+      </div>
+      <div class="task-row">
+        <div class="field-group">
+          <label class="field-label">النوع:</label>
+          <select id="ed-type">
+            <option value="Cours">Cours (C)</option>
+            <option value="TD">TD (Tut)</option>
+            <option value="TP">TP (Lab)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">وقت البداية:</label>
+          <input type="time" id="ed-time">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">القاعة / المكان:</label>
+        <input type="text" id="ed-room" placeholder="مثلاً: Amphi 04 أو AG. A07">
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="btn btn-accent" style="flex:1;" onclick="saveCellEdit()">حفظ ✓</button>
+        <button class="btn btn-danger" id="ed-delete-btn" onclick="deleteCellEdit()">حذف</button>
+        <button class="btn btn-outline" onclick="closePopup('cell-editor-overlay')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل وقت العمود -->
+  <div id="slot-editor-overlay" class="popup-overlay">
+    <div class="popup-box">
+      <h3 style="color:#fbbf24;">🕒 تعديل توقيت الحصة</h3>
+      <div class="task-row">
+        <div class="field-group">
+          <label class="field-label">من الساعة:</label>
+          <input type="time" id="slot-start-input">
+        </div>
+        <div class="field-group">
+          <label class="field-label">إلى الساعة:</label>
+          <input type="time" id="slot-end-input">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button class="btn btn-accent" style="flex:1;" onclick="saveSlotTimeEdit()">حفظ الوقت ✓</button>
+        <button class="btn btn-outline" onclick="closePopup('slot-editor-overlay')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. شاشة كاملة: الملاحظات والمراجعة -->
+  <div id="notes-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2>📓 ملاحظات المراجعة</h2>
+      <button class="btn btn-outline" onclick="closeModal('notes-modal')">رجوع</button>
+    </div>
+
+    <div class="form-box" style="border-color:var(--purple);">
+      <input type="text" id="note-title" placeholder="عنوان الملاحظة أو المادة...">
+      <textarea id="note-body" placeholder="اكتب ملخصك أو النقاط المهمة للمراجعة هنا..."></textarea>
+      <button class="btn btn-purple" onclick="addNote()">+ حفظ الملاحظة</button>
+    </div>
+
+    <div id="notes-list"></div>
+  </div>
+
+  <!-- 6. شاشة كاملة: حاسبة المعدل الفصلي -->
+  <div id="moyenne-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2>🧮 حساب المعدل الفصلي</h2>
+      <button class="btn btn-outline" onclick="closeModal('moyenne-modal')">رجوع</button>
+    </div>
+
+    <div class="moyenne-banner" id="moyenne-banner">
+      <div id="moyenne-status" class="moyenne-status" style="display:none;"></div>
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.85);">المعدل الفصلي</div>
+      <div class="moyenne-val" id="moyenne-total">--</div>
+      <div style="font-size:0.78rem; color:rgba(255,255,255,0.8);" id="moyenne-coef-sum">أضف موادك ثم اضغط على «حساب المعدل»</div>
+      <div class="moyenne-remark" id="moyenne-remark"></div>
+    </div>
+
+    <div class="form-box" style="border-color:var(--cyan);">
+      <input type="text" id="gr-name" placeholder="اسم المادة (مثلاً: Analyse 3)...">
+      <div class="task-row">
+        <div class="field-group">
+          <label class="field-label">المعامل (Coef):</label>
+          <input type="number" id="gr-coef" value="2" min="1" step="0.5">
+        </div>
+        <div class="field-group">
+          <label class="field-label">TD/TP (40% اختياري):</label>
+          <input type="number" id="gr-td" placeholder="فارغ إذا لا يوجد" min="0" max="20" step="0.25">
+        </div>
+        <div class="field-group">
+          <label class="field-label">الامتحان (60%):</label>
+          <input type="number" id="gr-exam" placeholder="0 - 20" min="0" max="20" step="0.25">
+        </div>
+      </div>
+      <button class="btn btn-cyan" onclick="addGrade()">+ إضافة المادة</button>
+    </div>
+
+    <button class="calc-btn" onclick="calculateMoyenne()">🧮 حساب المعدل الآن</button>
+
+    <div id="grades-list"></div>
+  </div>
+
+  <!-- 7. شاشة كاملة: عدّاد الامتحانات -->
+  <div id="exams-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2>⏳ عدّاد الامتحانات</h2>
+      <button class="btn btn-outline" onclick="closeModal('exams-modal')">رجوع</button>
+    </div>
+
+    <div class="exam-hero-banner" id="exam-hero-banner">
+      <div id="exam-hero-tag" class="moyenne-status" style="display:none;"></div>
+      <div style="font-size:0.85rem; color:rgba(255,255,255,0.88);">الوقت المتبقي لبداية الامتحانات</div>
+      <div class="moyenne-val" id="exam-hero-days">--</div>
+      <div class="moyenne-remark" id="exam-hero-remark">حدد تاريخ بداية الامتحانات باش يبدا العدّ التنازلي والتذكير اليومي.</div>
+    </div>
+
+    <div class="form-box" style="border-color:var(--rose);">
+      <div class="task-row">
+        <div class="field-group">
+          <label class="field-label">📅 تاريخ بداية الامتحانات:</label>
+          <input type="date" id="ex-date">
+        </div>
+        <button class="btn btn-rose" style="height:42px; white-space:nowrap;" onclick="saveExamDate()">حفظ ✓</button>
+      </div>
+      <button id="clear-exam-btn" class="btn btn-outline" style="display:none; color:#fca5a5; border-color:rgba(239,68,68,0.4);" onclick="clearExamDate()">🗑️ إلغاء التاريخ</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Auth + Cloud Firestore) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyvBrSFXSo_LdkW8j9y5H_IZQorISHUrY",
+      authDomain: "uniy-day.firebaseapp.com",
+      projectId: "uniy-day",
+      storageBucket: "uniy-day.firebasestorage.app",
+      messagingSenderId: "559255914429",
+      appId: "1:559255914429:web:c5d5f57760a5b85c5c74d4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const GRID_DAYS = [
+      { idx: 0, ar: "الأحد", en: "Sun" },
+      { idx: 1, ar: "الإثنين", en: "Mon" },
+      { idx: 2, ar: "الثلاثاء", en: "Tue" },
+      { idx: 3, ar: "الأربعاء", en: "Wed" },
+      { idx: 4, ar: "الخميس", en: "Thu" }
+    ];
+
+    const DEFAULT_SLOTS = [
+      { start: "08:00", end: "09:30" },
+      { start: "09:30", end: "11:00" },
+      { start: "11:00", end: "12:30" },
+      { start: "13:00", end: "14:30" },
+      { start: "14:30", end: "16:00" },
+      { start: "16:00", end: "17:30" }
+    ];
+
+    let currentUser = null;
+    let profile = { name: "", uni: "", avatar: "" };
+    let widgets = { moyenne: false, exams: false };
+    let timeSlots = [...DEFAULT_SLOTS];
+    let schedule = [];
+    let tasks = [];
+    let notes = [];
+    let grades = [];
+    let lastMoyenne = "";
+    let examStartDate = "";
+
+    let tempAvatarData = "";
+    let editingDay = 0;
+    let editingSlotIdx = 0;
+    let editingHeaderSlotIdx = 0;
+
+    function setSyncStatus(text, color = "#6ee7b7") {
+      const el = document.getElementById("sync-status");
+      if (el) {
+        el.textContent = text;
+        el.style.color = color;
+      }
+    }
+
+    // مراقبة حالة تسجيل الدخول في Firebase
+    onAuthStateChanged(auth, async (user) => {
+      const loginBtn = document.getElementById("google-login-btn");
+      if (user) {
+        currentUser = user;
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "block";
+        const now = new Date();
+        document.getElementById("today-label").textContent =
+          `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
+
+        await loadUserDataFromCloud(user);
+      } else {
+        currentUser = null;
+        document.getElementById("app-screen").style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = `<span>🔵</span> الدخول بحساب Google`;
+      }
+    });
+
+    async function loginWithGoogle() {
+      const errBox = document.getElementById("auth-error-msg");
+      const btn = document.getElementById("google-login-btn");
+      errBox.style.display = "none";
+
+      if (window.location.protocol === "file:") {
+        errBox.style.display = "block";
+        errBox.textContent = "⚠️ تسجيل الدخول بـ Google يشتغل بعد رفع الكود على GitHub Pages (لا يعمل من ملف محلي file://).";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "⏳ جاري الاتصال بحساب Google...";
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<span>🔵</span> الدخول بحساب Google`;
+        errBox.style.display = "block";
+        if (err.code === "auth/unauthorized-domain") {
+          errBox.textContent = "⚠️ هذا الرابط غير مضاف بعد في Firebase: ادخل لـ Authentication > Settings > Authorized domains وأضف رابط GitHub Pages تاعك.";
+        } else {
+          errBox.textContent = "❌ تعذر الدخول: " + (err.message || err.code);
+        }
+      }
+    }
+
+    async function logout() {
+      if (confirm("هل تريد تسجيل الخروج من حسابك؟")) {
+        await signOut(auth);
+      }
+    }
+
+    async function loadUserDataFromCloud(user) {
+      const cacheKey = `uniday_cache_${user.uid}`;
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+
+      // تحميل فوري من الكاش المحلي إن وجد
+      if (cached) {
+        applyStateObject(cached);
+        renderAll();
+      } else {
+        profile = {
+          name: user.displayName || "",
+          uni: "",
+          avatar: user.photoURL || ""
+        };
+        renderAll();
+      }
+
+      // جلب أحدث نسخة من Firestore
+      setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          applyStateObject(cloudData);
+          localStorage.setItem(cacheKey, JSON.stringify(cloudData));
+          renderAll();
+          setSyncStatus("☁️ متزامن");
+        } else {
+          // أول دخول للطالب: إنشاء ملفه في السحابة بمعلومات Google
+          profile = {
+            name: user.displayName || "",
+            uni: "",
+            avatar: user.photoURL || ""
+          };
+          await saveData();
+        }
+      } catch (e) {
+        console.error("Firestore load error:", e);
+        setSyncStatus("⚠️ وضع محلي", "#fca5a5");
+      }
+
+      const todayStr = new Date().toISOString().split("T")[0];
+      document.getElementById("task-date").value = todayStr;
+      document.getElementById("ex-date").value = examStartDate || todayStr;
+      checkAllReminders();
+    }
+
+    function applyStateObject(data) {
+      profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: currentUser?.photoURL || "" };
+      widgets = data.widgets || { moyenne: false, exams: false };
+      timeSlots = (data.timeSlots && data.timeSlots.length) ? data.timeSlots : [...DEFAULT_SLOTS];
+      schedule = data.schedule || [];
+      tasks = data.tasks || [];
+      notes = data.notes || [];
+      grades = data.grades || [];
+      lastMoyenne = data.lastMoyenne || "";
+      examStartDate = data.examStartDate || "";
+    }
+
+    async function saveData() {
+      renderAll();
+      if (!currentUser) return;
+
+      const payload = {
+        profile,
+        widgets,
+        timeSlots,
+        schedule,
+        tasks,
+        notes,
+        grades,
+        lastMoyenne,
+        examStartDate,
+        updatedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(`uniday_cache_${currentUser.uid}`, JSON.stringify(payload));
+      setSyncStatus("⏳ يحفظ...", "#fcd34d");
+
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
+        setSyncStatus("☁️ متزامن");
+      } catch (e) {
+        console.error("Firestore save error:", e);
+        setSyncStatus("⚠️ خطأ مزامنة", "#fca5a5");
+      }
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderWidgets();
+      renderSmartCard();
+      renderCounts();
+      renderTasks();
+      renderTimetableGrid();
+      renderNotes();
+      renderGradesList();
+      renderExams();
+    }
+
+    // ===== البروفيل الشخصي =====
+    function renderProfile() {
+      document.getElementById("disp-student-name").textContent = profile.name || "أضف اسمك هنا";
+      document.getElementById("disp-student-uni").textContent = profile.uni || "اضغط لإضافة الجامعة والتخصص";
+      const avatarWrap = document.getElementById("profile-avatar-wrap");
+      if (profile.avatar) {
+        avatarWrap.innerHTML = `<img src="${profile.avatar}" class="profile-avatar" style="border:none;">`;
+      } else {
+        avatarWrap.textContent = "👤";
+      }
+    }
+
+    function updateModalAvatarPreview() {
+      const preview = document.getElementById("modal-avatar-preview");
+      const removeBtn = document.getElementById("remove-avatar-btn");
+      if (tempAvatarData) {
+        preview.innerHTML = `<img src="${tempAvatarData}" class="profile-avatar" style="border:none;">`;
+        removeBtn.style.display = "inline-block";
+      } else {
+        preview.textContent = "👤";
+        removeBtn.style.display = "none";
+      }
+    }
+
+    function openProfileModal() {
+      tempAvatarData = profile.avatar || "";
+      document.getElementById("prof-name-input").value = profile.name || "";
+      document.getElementById("prof-uni-input").value = profile.uni || "";
+      document.getElementById("prof-img-input").value = "";
+      updateModalAvatarPreview();
+      document.getElementById("profile-overlay").style.display = "flex";
+    }
+
+    function handleProfileImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 140;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minDim = Math.min(img.width, img.height);
+          const sx = (img.width - minDim) / 2;
+          const sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+          tempAvatarData = canvas.toDataURL("image/jpeg", 0.75);
+          updateModalAvatarPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProfileImage() {
+      tempAvatarData = "";
+      document.getElementById("prof-img-input").value = "";
+      updateModalAvatarPreview();
+    }
+
+    function saveProfile() {
+      profile = {
+        name: document.getElementById("prof-name-input").value.trim(),
+        uni: document.getElementById("prof-uni-input").value.trim(),
+        avatar: tempAvatarData
+      };
+      saveData();
+      closePopup("profile-overlay");
+    }
+
+    // ===== نظام البطاقات الاختيارية (+) =====
+    function openWidgetsModal() {
+      updateWidgetButtons();
+      document.getElementById("widgets-overlay").style.display = "flex";
+    }
+
+    function updateWidgetButtons() {
+      const mBtn = document.getElementById("toggle-moyenne-btn");
+      mBtn.textContent = widgets.moyenne ? "إزالة ✕" : "إضافة +";
+      mBtn.className = widgets.moyenne ? "btn btn-danger" : "btn";
+
+      const eBtn = document.getElementById("toggle-exams-btn");
+      eBtn.textContent = widgets.exams ? "إزالة ✕" : "إضافة +";
+      eBtn.className = widgets.exams ? "btn btn-danger" : "btn";
+    }
+
+    function toggleWidget(key) {
+      widgets[key] = !widgets[key];
+      updateWidgetButtons();
+      saveData();
+    }
+
+    function renderWidgets() {
+      const grid = document.getElementById("extra-widgets-grid");
+      const mCard = document.getElementById("widget-card-moyenne");
+      const eCard = document.getElementById("widget-card-exams");
+
+      mCard.style.display = widgets.moyenne ? "flex" : "none";
+      eCard.style.display = widgets.exams ? "flex" : "none";
+      grid.style.display = (widgets.moyenne || widgets.exams) ? "grid" : "none";
+      document.getElementById("moyenne-preview").textContent = lastMoyenne || "--";
+    }
+
+    function closePopup(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function renderCounts() {
+      const today = new Date().getDay();
+      document.getElementById("daily-count").textContent =
+        schedule.filter(c => Number(c.day) === today).length;
+      document.getElementById("weekly-count").textContent = schedule.length;
+      document.getElementById("notes-count").textContent = notes.length;
+    }
+
+    function getCellColors(type, subject) {
+      const s = (subject || "").toLowerCase();
+      if (type === "Cours") {
+        return { bg: "linear-gradient(135deg, #1d4ed8, #1e3a8a)", border: "#60a5fa" };
+      }
+      if (type === "TD") {
+        if (s.includes("analysis") || s.includes("math")) return { bg: "linear-gradient(135deg, #0d9488, #115e59)", border: "#2dd4bf" };
+        if (s.includes("elec")) return { bg: "linear-gradient(135deg, #ca8a04, #713f12)", border: "#facc15" };
+        if (s.includes("mech")) return { bg: "linear-gradient(135deg, #0284c7, #0c4a6e)", border: "#38bdf8" };
+        return { bg: "linear-gradient(135deg, #059669, #064e3b)", border: "#34d399" };
+      }
+      if (s.includes("python")) return { bg: "linear-gradient(135deg, #c026d3, #701a75)", border: "#e879f9" };
+      if (s.includes("elec")) return { bg: "linear-gradient(135deg, #ea580c, #7c2d12)", border: "#fb923c" };
+      if (s.includes("cad") || s.includes("c.a.d")) return { bg: "linear-gradient(135deg, #e11d48, #881337)", border: "#fb7185" };
+      return { bg: "linear-gradient(135deg, #7c3aed, #4c1d95)", border: "#c084fc" };
+    }
+
+    // 1. البطاقة الذكية الكبيرة
+    function renderSmartCard() {
+      const badge = document.getElementById("smart-day-badge");
+      const subjectEl = document.getElementById("smart-subject");
+      const metaEl = document.getElementById("smart-meta");
+
+      if (schedule.length === 0) {
+        badge.textContent = "التوقيت";
+        subjectEl.textContent = "لا توجد حصص";
+        metaEl.innerHTML = `<span class="meta-pill">أضف توقيتك الأسبوعي ليظهر هنا</span>`;
+        return;
+      }
+
+      const now = new Date();
+      const currentDay = now.getDay();
+      const currentTime = now.toTimeString().slice(0, 5);
+
+      let nextClass = null;
+      let dayOffset = 0;
+
+      for (let offset = 0; offset < 7; offset++) {
+        const checkDay = (currentDay + offset) % 7;
+        const dayClasses = schedule
+          .filter(c => Number(c.day) === checkDay)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        if (offset === 0) {
+          nextClass = dayClasses.find(c => c.time >= currentTime);
+        } else if (dayClasses.length > 0) {
+          nextClass = dayClasses[0];
+        }
+
+        if (nextClass) {
+          dayOffset = offset;
+          break;
+        }
+      }
+
+      if (nextClass) {
+        let dayText = dayOffset === 0 ? "اليوم" : (dayOffset === 1 ? "غداً" : DAYS[nextClass.day]);
+        badge.textContent = `${dayText} • ${nextClass.type}`;
+        subjectEl.textContent = nextClass.subject;
+        metaEl.innerHTML = `
+          <span class="meta-pill">🕒 ${nextClass.time}</span>
+          <span class="meta-pill">📍 ${nextClass.room}</span>
+        `;
+      }
+    }
+
+    // 2. شاشة الحصص اليومية
+    function openDailyModal() {
+      const today = new Date().getDay();
+      document.getElementById("daily-modal-title").textContent = `حصص اليوم (${DAYS[today]})`;
+      const list = document.getElementById("daily-list");
+      const todayClasses = schedule
+        .filter(c => Number(c.day) === today)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      if (todayClasses.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:40px;">ما عندك حتى حصة اليوم 🎉</p>`;
+      } else {
+        list.innerHTML = todayClasses.map(c => {
+          const col = getCellColors(c.type, c.subject);
+          return `
+            <div class="class-row" style="border-right: 5px solid ${col.border};">
+              <div>
+                <div style="font-weight:bold; font-size:1.05rem;">
+                  ${c.subject} <span class="class-type">${c.type}</span>
+                </div>
+                <div style="color:var(--muted); font-size:0.85rem; margin-top:4px;">
+                  📍 ${c.room}
+                </div>
+              </div>
+              <div style="font-weight:bold; color:#93c5fd; font-size:1.05rem;">${c.time}</div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("daily-modal").style.display = "block";
+    }
+
+    // 3. شاشة التوقيت الأسبوعي
+    function openWeeklyModal() {
+      document.getElementById("weekly-modal").style.display = "block";
+      renderTimetableGrid();
+    }
+
+    function openNotesModal() {
+      document.getElementById("notes-modal").style.display = "block";
+      renderNotes();
+    }
+
+    function openMoyenneModal() {
+      document.getElementById("moyenne-modal").style.display = "block";
+      renderGradesList();
+    }
+
+    function openExamsModal() {
+      document.getElementById("exams-modal").style.display = "block";
+      if (examStartDate) document.getElementById("ex-date").value = examStartDate;
+      renderExams();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    function renderTimetableGrid() {
+      const table = document.getElementById("timetable-grid");
+      let html = `<thead><tr><th>Day</th>`;
+      timeSlots.forEach((slot, sIdx) => {
+        html += `<th class="editable-time" onclick="openSlotEditor(${sIdx})">${slot.start} - ${slot.end}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      GRID_DAYS.forEach(d => {
+        html += `<tr><td class="day-col">${d.ar}<br><span style="font-size:0.7rem;color:#94a3b8;">${d.en}</span></td>`;
+        timeSlots.forEach((slot, sIdx) => {
+          const item = schedule.find(c =>
+            Number(c.day) === d.idx && (c.slotIdx === sIdx || c.slot === slot.start || c.time === slot.start)
+          );
+          if (item) {
+            const col = getCellColors(item.type, item.subject);
+            html += `
+              <td class="slot-cell filled" style="background:${col.bg}; border-color:${col.border};"
+                  onclick="openCellEditor(${d.idx}, ${sIdx})">
+                <div class="slot-subj">${item.subject}</div>
+                <div class="slot-type">${item.type} • ${item.time}</div>
+                <div class="slot-room">📍 ${item.room}</div>
+              </td>`;
+          } else {
+            html += `
+              <td class="slot-cell" onclick="openCellEditor(${d.idx}, ${sIdx})">
+                <span class="slot-empty">+</span>
+              </td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+      html += `</tbody>`;
+      table.innerHTML = html;
+    }
+
+    function openSlotEditor(sIdx) {
+      editingHeaderSlotIdx = sIdx;
+      document.getElementById("slot-start-input").value = timeSlots[sIdx].start;
+      document.getElementById("slot-end-input").value = timeSlots[sIdx].end;
+      document.getElementById("slot-editor-overlay").style.display = "flex";
+    }
+
+    function saveSlotTimeEdit() {
+      const newStart = document.getElementById("slot-start-input").value;
+      const newEnd = document.getElementById("slot-end-input").value;
+      if (!newStart || !newEnd) return alert("حدد وقت البداية والنهاية!");
+
+      const oldStart = timeSlots[editingHeaderSlotIdx].start;
+      timeSlots[editingHeaderSlotIdx] = { start: newStart, end: newEnd };
+
+      schedule = schedule.map(c => {
+        if (c.slotIdx === editingHeaderSlotIdx || c.slot === oldStart) {
+          return { ...c, slotIdx: editingHeaderSlotIdx, slot: newStart, time: newStart };
+        }
+        return c;
+      });
+
+      saveData();
+      closePopup("slot-editor-overlay");
+    }
+
+    function openCellEditor(dayIdx, sIdx) {
+      editingDay = dayIdx;
+      editingSlotIdx = sIdx;
+      const slotStart = timeSlots[sIdx].start;
+      const existing = schedule.find(c =>
+        Number(c.day) === dayIdx && (c.slotIdx === sIdx || c.slot === slotStart || c.time === slotStart)
+      );
+
+      document.getElementById("editor-title").textContent = `${DAYS[dayIdx]} (${timeSlots[sIdx].start} - ${timeSlots[sIdx].end})`;
+      document.getElementById("ed-subject").value = existing ? existing.subject : "";
+      document.getElementById("ed-type").value = existing ? existing.type : "Cours";
+      document.getElementById("ed-time").value = existing ? existing.time : slotStart;
+      document.getElementById("ed-room").value = existing ? existing.room : "";
+      document.getElementById("ed-delete-btn").style.display = existing ? "inline-block" : "none";
+
+      document.getElementById("cell-editor-overlay").style.display = "flex";
+    }
+
+    function saveCellEdit() {
+      const subject = document.getElementById("ed-subject").value.trim();
+      const type = document.getElementById("ed-type").value;
+      const slotStart = timeSlots[editingSlotIdx].start;
+      const time = document.getElementById("ed-time").value || slotStart;
+      const room = document.getElementById("ed-room").value.trim() || "غير محددة";
+
+      if (!subject) return alert("اكتب اسم المادة أولاً!");
+
+      schedule = schedule.filter(c => !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart)));
+      schedule.push({ id: Date.now(), day: editingDay, slotIdx: editingSlotIdx, slot: slotStart, subject, type, time, room });
+      saveData();
+      closePopup("cell-editor-overlay");
+    }
+
+    function deleteCellEdit() {
+      const slotStart = timeSlots[editingSlotIdx].start;
+      schedule = schedule.filter(c => !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart)));
+      saveData();
+      closePopup("cell-editor-overlay");
+    }
+
+    function clearSchedule() {
+      if (confirm("هل أنت متأكد من تفريغ التوقيت الأسبوعي كامل؟")) {
+        schedule = [];
+        saveData();
+      }
+    }
+
+    // 4. الملاحظات والمراجعة
+    function addNote() {
+      const title = document.getElementById("note-title").value.trim();
+      const body = document.getElementById("note-body").value.trim();
+      if (!title && !body) return alert("اكتب عنواناً أو ملاحظة أولاً!");
+
+      notes.unshift({
+        id: Date.now(),
+        title: title || "ملاحظة بدون عنوان",
+        body,
+        date: new Date().toLocaleDateString('ar-DZ')
+      });
+      document.getElementById("note-title").value = "";
+      document.getElementById("note-body").value = "";
+      saveData();
+    }
+
+    function deleteNote(id) {
+      notes = notes.filter(n => n.id !== id);
+      saveData();
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notes-list");
+      if (notes.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:30px;">لا توجد ملاحظات حالياً.</p>`;
+        return;
+      }
+      list.innerHTML = notes.map(n => `
+        <div class="note-row">
+          <div class="note-header">
+            <div>
+              <strong style="color:#d8b4fe; font-size:1rem;">${n.title}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">${n.date}</div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteNote(${n.id})">حذف</button>
+          </div>
+          <div class="note-body">${n.body}</div>
+        </div>
+      `).join("");
+    }
+
+    // 5. حاسبة المعدل الفصلي
+    function addGrade() {
+      const name = document.getElementById("gr-name").value.trim();
+      const coef = parseFloat(document.getElementById("gr-coef").value);
+      const tdRaw = document.getElementById("gr-td").value.trim();
+      const exam = parseFloat(document.getElementById("gr-exam").value);
+
+      if (!name || isNaN(coef) || coef <= 0 || isNaN(exam)) {
+        return alert("أدخل اسم المادة، المعامل، ونقطة الامتحان!");
+      }
+
+      const hasTd = tdRaw !== "" && !isNaN(parseFloat(tdRaw));
+      const td = hasTd ? parseFloat(tdRaw) : null;
+      const avg = hasTd ? (td * 0.4 + exam * 0.6) : exam;
+
+      grades.push({ id: Date.now(), name, coef, td, exam, avg });
+      document.getElementById("gr-name").value = "";
+      document.getElementById("gr-td").value = "";
+      document.getElementById("gr-exam").value = "";
+      resetMoyenneBanner();
+      saveData();
+    }
+
+    function deleteGrade(id) {
+      grades = grades.filter(g => g.id !== id);
+      resetMoyenneBanner();
+      saveData();
+    }
+
+    function resetMoyenneBanner() {
+      const banner = document.getElementById("moyenne-banner");
+      banner.className = "moyenne-banner";
+      document.getElementById("moyenne-status").style.display = "none";
+      document.getElementById("moyenne-total").textContent = "--";
+      document.getElementById("moyenne-coef-sum").textContent =
+        grades.length > 0 ? `عدد المواد: ${grades.length} — اضغط على «حساب المعدل الآن»` : "أضف موادك ثم اضغط على «حساب المعدل»";
+      document.getElementById("moyenne-remark").textContent = "";
+    }
+
+    function calculateMoyenne() {
+      if (grades.length === 0) return alert("أضف مادة واحدة على الأقل أولاً!");
+
+      let totalWeighted = 0;
+      let totalCoef = 0;
+      grades.forEach(g => {
+        totalWeighted += g.avg * g.coef;
+        totalCoef += g.coef;
+      });
+
+      const val = totalWeighted / totalCoef;
+      const formatted = val.toFixed(2);
+      lastMoyenne = formatted;
+      saveData();
+
+      const banner = document.getElementById("moyenne-banner");
+      const statusEl = document.getElementById("moyenne-status");
+      const remarkEl = document.getElementById("moyenne-remark");
+
+      document.getElementById("moyenne-total").textContent = formatted;
+      document.getElementById("moyenne-coef-sum").textContent = `مجموع المعاملات: ${totalCoef}`;
+      statusEl.style.display = "inline-block";
+
+      if (val < 8) {
+        banner.className = "moyenne-banner fail";
+        statusEl.textContent = "❌ راسب";
+        remarkEl.textContent = "خيبة أمل كبيرة 😔 لازم تعاود حساباتك وتبدّل طريقة المراجعة!";
+      } else if (val < 10) {
+        banner.className = "moyenne-banner fail";
+        statusEl.textContent = "❌ راسب (قريب من النجاح)";
+        remarkEl.textContent = "خيبة أمل! كنت قريب بزااف من الـ 10، شوية مجهود وتفوتها 💪";
+      } else if (val < 12) {
+        banner.className = "moyenne-banner pass";
+        statusEl.textContent = "✅ ناجح (مقبول)";
+        remarkEl.textContent = "مبروك النجاح، بصح عليك التقدم أكثر المرة الجاية باش ما تبقاش على الحافة!";
+      } else if (val < 14) {
+        banner.className = "moyenne-banner pass";
+        statusEl.textContent = "✅ ناجح (قريب من الجيد)";
+        remarkEl.textContent = "مستوى مليح، راك في الطريق الصحيح، زيد شوية تركيز وتطلع أكثر 👍";
+      } else if (val < 16) {
+        banner.className = "moyenne-banner pass";
+        statusEl.textContent = "✅ ناجح (جيد)";
+        remarkEl.textContent = "برافو! نتيجة تفرح ومجهود يستاهل التحية 👏";
+      } else {
+        banner.className = "moyenne-banner excellent";
+        statusEl.textContent = "🏆 ناجح (ممتاز)";
+        remarkEl.textContent = "وحش! مستوى عالي بزااف، واصل التألق راك من الأوائل 🔥";
+      }
+    }
+
+    function renderGradesList() {
+      const list = document.getElementById("grades-list");
+      if (grades.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:10px;">أضف موادك ثم اضغط على زر «حساب المعدل الآن».</p>`;
+        return;
+      }
+
+      list.innerHTML = grades.map(g => `
+        <div class="class-row" style="border-right: 4px solid ${g.avg >= 10 ? '#10b981' : '#ef4444'};">
+          <div>
+            <div style="font-weight:bold;">${g.name} <span class="class-type">Coef ${g.coef}</span></div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
+              ${g.td !== null ? `TD: ${g.td} | ` : ''}Exam: ${g.exam}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="font-size:1.1rem; color:${g.avg >= 10 ? '#34d399' : '#fca5a5'};">${g.avg.toFixed(2)}</strong>
+            <button class="btn btn-danger" onclick="deleteGrade(${g.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 6. عدّاد الامتحانات
+    function saveExamDate() {
+      const date = document.getElementById("ex-date").value;
+      if (!date) return alert("حدد تاريخ بداية الامتحانات!");
+
+      examStartDate = date;
+      localStorage.removeItem("study_last_exam_notif");
+      saveData();
+      checkAllReminders();
+    }
+
+    function clearExamDate() {
+      examStartDate = "";
+      localStorage.removeItem("study_last_exam_notif");
+      saveData();
+    }
+
+    function getDaysLeft(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr);
+      target.setHours(0, 0, 0, 0);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getExamMotivation(days) {
+      if (days > 14) {
+        return {
+          daysText: `${days} يوم`,
+          notifTitle: `⏳ باقي ${days} يوم على الامتحانات`,
+          remark: `الوقت راهو في صالحك! هل بدأت الدراسة والمراجعة؟ ابدا التلخيص من درك باش ما تتراكمش المواد.`
+        };
+      } else if (days >= 7) {
+        return {
+          daysText: `${days} أيام`,
+          notifTitle: `📚 باقي ${days} أيام على بداية الامتحانات`,
+          remark: `العدّ التنازلي بدا! هل بدأت المراجعة بجدية؟ نظّم برنامجك وتأكّد أنك فاهم الدروس.`
+        };
+      } else if (days >= 3) {
+        return {
+          daysText: `${days} أيام`,
+          notifTitle: `⚠️ باقي ${days} أيام برك على الامتحانات!`,
+          remark: `ما بقاش بزااف! هل أنهيت مراجعة المواد الأساسية؟ ركّز على حلّ الـ TD والامتحانات السابقة.`
+        };
+      } else if (days === 2) {
+        return {
+          daysText: `يومين`,
+          notifTitle: `🚨 باقي يومين على بداية الامتحانات!`,
+          remark: `اللمسات الأخيرة! هل أنهيت كل المواد؟ راجع الملخصات والنقاط الصعبة برك.`
+        };
+      } else if (days === 1) {
+        return {
+          daysText: `غداً!`,
+          notifTitle: `🔥 غداً بداية الامتحانات!`,
+          remark: `غداً تنطلق الامتحانات! دير مراجعة خفيفة، وجّد أدواتك، وارقد بكري باش تركز.`
+        };
+      } else {
+        return {
+          daysText: `اليوم! 🔥`,
+          notifTitle: `🎯 اليوم بداية الامتحانات!`,
+          remark: `اليوم تنطلق الامتحانات — توكّل على الله، اقرأ الأسئلة بعقل، وبالتوفيق إن شاء الله!`
+        };
+      }
+    }
+
+    function renderExams() {
+      const previewEl = document.getElementById("exams-preview");
+      const heroTag = document.getElementById("exam-hero-tag");
+      const heroDays = document.getElementById("exam-hero-days");
+      const heroRemark = document.getElementById("exam-hero-remark");
+      const clearBtn = document.getElementById("clear-exam-btn");
+
+      if (examStartDate) {
+        const diff = getDaysLeft(examStartDate);
+        clearBtn.style.display = "block";
+        heroTag.style.display = "inline-block";
+        heroTag.textContent = `تاريخ البداية: ${examStartDate}`;
+
+        if (diff >= 0) {
+          const info = getExamMotivation(diff);
+          previewEl.textContent = info.daysText;
+          heroDays.textContent = info.daysText;
+          heroRemark.textContent = info.remark;
+        } else {
+          previewEl.textContent = "بدأت!";
+          heroDays.textContent = "انطلقت 📚";
+          heroRemark.textContent = "فترة الامتحانات بدأت! بالتوفيق في جميع المواد، تقدر تحدّث التاريخ للفصل الجاي وقت ما تحب.";
+        }
+      } else {
+        previewEl.textContent = "--";
+        heroTag.style.display = "none";
+        heroDays.textContent = "--";
+        heroRemark.textContent = "حدد تاريخ بداية الامتحانات باش يبدا العدّ التنازلي والتذكير اليومي.";
+        clearBtn.style.display = "none";
+      }
+    }
+
+    // 7. المهام والواجبات + الإشعارات اليومية
+    function toggleTaskForm() {
+      const form = document.getElementById("task-form-box");
+      const btn = document.getElementById("toggle-task-btn");
+      const isOpen = form.style.display === "flex";
+      form.style.display = isOpen ? "none" : "flex";
+      btn.textContent = isOpen ? "+ واجب" : "إغلاق ✕";
+    }
+
+    function addTask() {
+      const title = document.getElementById("task-title").value.trim();
+      const date = document.getElementById("task-date").value;
+      if (!title || !date) return alert("أدخل اسم الواجب وتاريخ التسليم!");
+
+      tasks.push({ id: Date.now(), title, date, done: false });
+      document.getElementById("task-title").value = "";
+      document.getElementById("task-form-box").style.display = "none";
+      document.getElementById("toggle-task-btn").textContent = "+ واجب";
+      saveData();
+      checkAllReminders();
+    }
+
+    function toggleTaskDone(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveData();
+      checkAllReminders();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveData();
+      checkAllReminders();
+    }
+
+    function isUrgent(dateStr) {
+      return getDaysLeft(dateStr) <= 1;
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("tasks-list");
+      const pendingCount = tasks.filter(t => !t.done).length;
+      document.getElementById("tasks-pending-badge").textContent = `${pendingCount} متبقية`;
+
+      if (tasks.length === 0) {
+        list.innerHTML = `<p style="color:#c7d2fe; font-size:0.84rem; text-align:center; opacity:0.85; padding:6px 0;">لا توجد واجبات حالياً — اضغط على "+ واجب" للإضافة.</p>`;
+        return;
+      }
+
+      const sorted = [...tasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
+      list.innerHTML = sorted.map(t => {
+        const urgent = !t.done && isUrgent(t.date);
+        return `
+          <div class="task-item ${t.done ? 'done' : ''} ${urgent ? 'urgent' : ''}">
+            <div class="task-info">
+              <div class="task-title">
+                ${t.title}
+                ${t.done ? '<span class="done-badge">✓ مكتمل</span>' : ''}
+              </div>
+              <div class="task-date">📅 التسليم: ${t.date} ${urgent ? '• ⚠️ قريب!' : ''}</div>
+            </div>
+            <div class="task-actions">
+              <button class="${t.done ? 'undo-btn' : 'done-btn'}" onclick="toggleTaskDone(${t.id})">
+                ${t.done ? 'تراجع' : 'تم ✓'}
+              </button>
+              <button class="btn btn-danger" onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function enableNotifications() {
+      if (!("Notification" in window)) {
+        return alert("المعاينة الحالية لا تدعم إشعارات النظام (ستعمل في Chrome أو بعد تحويله لـ APK).");
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          new Notification("UniDay", { body: "تم تفعيل إشعارات الواجبات والامتحانات بنجاح! 🔔" });
+          localStorage.removeItem("study_last_exam_notif");
+          checkAllReminders();
+        }
+      });
+    }
+
+    function checkAllReminders() {
+      const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
+      const banner = document.getElementById("urgent-banner");
+
+      if (urgentTasks.length > 0) {
+        const names = urgentTasks.map(t => t.title).join("، ");
+        banner.style.display = "block";
+        banner.innerHTML = `⚠️ <strong>تذكير واجبات قريبة:</strong> ${names}`;
+
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("⚠️ موعد تسليم واجب قريب!", { body: `لم تنجز بعد: ${names}` });
+        }
+      } else {
+        banner.style.display = "none";
+      }
+
+      const todayKey = new Date().toISOString().split("T")[0];
+      const lastExamNotif = localStorage.getItem("study_last_exam_notif");
+
+      if (examStartDate && lastExamNotif !== todayKey) {
+        const diff = getDaysLeft(examStartDate);
+        if (diff >= 0) {
+          const info = getExamMotivation(diff);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(info.notifTitle, { body: info.remark });
+            localStorage.setItem("study_last_exam_notif", todayKey);
+          }
+        }
+      }
+    }
+
+    // ربط جميع الدوال بالواجهة (window)
+    Object.assign(window, {
+      loginWithGoogle,
+      logout,
+      openProfileModal,
+      handleProfileImage,
+      removeProfileImage,
+      saveProfile,
+      openWidgetsModal,
+      toggleWidget,
+      closePopup,
+      openDailyModal,
+      openWeeklyModal,
+      openNotesModal,
+      openMoyenneModal,
+      openExamsModal,
+      closeModal,
+      openSlotEditor,
+      saveSlotTimeEdit,
+      openCellEditor,
+      saveCellEdit,
+      deleteCellEdit,
+      clearSchedule,
+      addNote,
+      deleteNote,
+      addGrade,
+      deleteGrade,
+      calculateMoyenne,
+      saveExamDate,
+      clearExamDate,
+      toggleTaskForm,
+      addTask,
+      toggleTaskDone,
+      deleteTask,
+      enableNotifications
+    });
+  </script>
+</body>
+</html>
