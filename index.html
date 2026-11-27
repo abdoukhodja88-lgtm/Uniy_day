@@ -45,6 +45,63 @@
     }
     .inapp-toast.show { transform: translateX(-50%) translateY(0); }
 
+    /* ===== شاشة تنزيل التطبيق المباشر عند مسح كود QR ===== */
+    #qr-download-screen {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      overflow-y: auto; padding: 24px 18px;
+      flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .dl-card {
+      width: 100%; max-width: 390px; background: rgba(30, 41, 59, 0.85);
+      border: 1px solid #334155; border-radius: 28px; padding: 30px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .dl-app-icon {
+      width: 112px; height: 112px; border-radius: 28px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border: 3px solid #60a5fa;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.4rem; margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
+    }
+    .dl-title { font-size: 1.75rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .dl-subtitle { font-size: 0.9rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 24px; }
+    .dl-apk-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px 22px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #1d74f5 0%, #1558d6 100%);
+      color: #ffffff; font-size: 1.12rem; font-weight: 800; text-decoration: none;
+      cursor: pointer; box-shadow: 0 10px 24px rgba(29, 116, 245, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .dl-apk-btn:active { transform: scale(0.97); }
+    .dl-apk-caption { font-size: 0.8rem; color: #94a3b8; margin-top: 10px; font-weight: 600; }
+    .dl-hint-box {
+      display: none; margin-top: 16px; width: 100%; text-align: right;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7; font-size: 0.8rem; line-height: 1.6;
+      padding: 11px 13px; border-radius: 14px;
+    }
+    .dl-divider {
+      width: 100%; height: 1px; background: #334155; margin: 20px 0 14px;
+    }
+    .dl-ios-btn {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7); border: 1px solid #475569;
+      color: #e2e8f0; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .dl-ios-guide {
+      display: none; margin-top: 10px; width: 100%; text-align: right;
+      background: #0f172a; border: 1px solid #334155; border-radius: 12px;
+      padding: 10px 12px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.65;
+    }
+    .dl-web-link {
+      margin-top: 14px; background: none; border: none; color: #93c5fd;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; text-decoration: underline;
+    }
+
     /* شاشة تسجيل الدخول وإنشاء الحساب */
     #login-screen {
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -112,7 +169,7 @@
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .install-header-btn {
-      display: none; align-items: center; gap: 4px;
+      display: inline-flex; align-items: center; gap: 4px;
       background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff;
       border: 1px solid #60a5fa; padding: 6px 10px; border-radius: 10px;
       font-size: 0.76rem; font-weight: 700; cursor: pointer;
@@ -477,37 +534,54 @@
       display: flex; justify-content: space-between; align-items: center;
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
     }
-
-    /* نافذة التثبيت الفوري عند مسح كود QR */
-    .install-modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
-      z-index: 350; align-items: flex-end; justify-content: center; padding: 16px;
-      backdrop-filter: blur(4px);
-    }
-    .install-modal-card {
-      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
-      border: 1.5px solid #3b82f6; border-radius: 24px; padding: 22px 18px;
-      width: 100%; max-width: 420px; text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-    }
-    .direct-install-btn {
-      width: 100%; padding: 15px; border: none; border-radius: 14px;
-      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
-      font-size: 1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
-    }
-    .direct-install-btn:active { transform: scale(0.98); }
-    .install-guide-box {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
-      border-radius: 14px; padding: 12px; font-size: 0.83rem; color: #e2e8f0;
-      line-height: 1.7; text-align: right; margin-bottom: 10px;
-    }
   </style>
 </head>
 <body>
 
   <!-- إشعار علوي سريع داخل التطبيق -->
   <div id="inapp-toast" class="inapp-toast"></div>
+
+  <!-- 0. شاشة تنزيل التطبيق المباشر (تظهر عند مسح كود QR) -->
+  <div id="qr-download-screen">
+    <div class="dl-card">
+      <div class="dl-app-icon">🎓</div>
+      <div class="dl-title">UniDay - يوني داي</div>
+      <div class="dl-subtitle">
+        تطبيق الطالب الجامعي لمعرفة الحصة القادمة والقاعة حتى <strong>بدون إنترنت</strong>، مع تنبيهات الواجبات والامتحانات.
+      </div>
+
+      <a id="apk-download-btn" href="./UniDay.apk" download="UniDay.apk" class="dl-apk-btn" onclick="onApkDownloadClick()">
+        ⬇️ تنزيل التطبيق
+      </a>
+      <div class="dl-apk-caption">(ملف APK لنظام Android)</div>
+
+      <div id="apk-install-hint" class="dl-hint-box">
+        ✅ <strong>بدأ تنزيل ملف UniDay.apk في الأعلى!</strong><br>
+        • إذا ظهرت رسالة <em>«قد يكون الملف ضاراً»</em> اضغط <strong>«تنزيل على أي حال»</strong>.<br>
+        • بعد انتهاء التنزيل، افتح الملف واضغط <strong>«تثبيت (Install)»</strong>.
+      </div>
+
+      <div class="dl-divider"></div>
+
+      <button class="dl-ios-btn" onclick="toggleIosDownloadHelp()">
+        🍎 مستخدم آيفون (iPhone)؟ اضغط هنا
+      </button>
+      <div id="dl-ios-guide" class="dl-ios-guide">
+        هواتف آيفون لا تقبل ملفات APK، لتثبيت التطبيق في 5 ثوانٍ:<br>
+        1. اضغط على <strong>«الدخول إلى التطبيق في المتصفح»</strong> بالأسفل.<br>
+        2. اضغط على زر المشاركة <strong>(⬆️)</strong> في أسفل Safari.<br>
+        3. اختر <strong>«إضافة إلى الشاشة الرئيسية ➕»</strong> ثم <strong>إضافة</strong>.
+      </div>
+
+      <button class="dl-web-link" onclick="closeDownloadScreen()">
+        الدخول إلى التطبيق في المتصفح مباشرة ←
+      </button>
+    </div>
+
+    <div class="ak-footer" style="margin-top:18px;">
+      <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+    </div>
+  </div>
 
   <!-- 1. شاشة تسجيل الدخول أو إنشاء حساب خاص بالتطبيق -->
   <div id="login-screen">
@@ -564,7 +638,7 @@
         <div class="date-sub" id="today-label"></div>
       </div>
       <div class="header-actions">
-        <button id="header-install-btn" class="install-header-btn" onclick="openInstallModal()">📲 تثبيت</button>
+        <button id="header-install-btn" class="install-header-btn" onclick="openDownloadScreen()">⬇️ تحميل APK</button>
         <button id="admin-open-btn" class="admin-btn" onclick="openAdminModal()">🛡️ الإدارة</button>
         <button class="logout-btn" onclick="logout()">خروج</button>
       </div>
@@ -944,125 +1018,44 @@
     <div id="admin-users-list"></div>
   </div>
 
-  <!-- نافذة التثبيت الفوري عند فتح الرابط أو مسح كود QR -->
-  <div id="uniday-install-modal" class="install-modal-overlay">
-    <div class="install-modal-card">
-      <div style="font-size:44px; margin-bottom:6px;">🎓</div>
-      <h3 style="font-size:1.2rem; color:#ffffff; margin-bottom:6px;">ثبّت تطبيق UniDay على هاتفك</h3>
-      <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.55; margin-bottom:16px;">
-        اعرف حصتك القادمة والقاعة حتى <strong>بدون إنترنت</strong>، واستلم تنبيهات الواجبات والامتحانات تلقائياً.
-      </p>
-
-      <!-- 1. زر التثبيت المباشر بضغطة واحدة (للأندرويد) -->
-      <button id="btn-direct-install" class="direct-install-btn" style="display:none;">
-        ⬇️ تثبيت التطبيق الآن (ضغطة واحدة)
-      </button>
-
-      <!-- 2. تنبيه المتصفح الداخلي (ماسنجر / إنستغرام / تيليغرام) -->
-      <div id="inapp-browser-guide" class="install-guide-box" style="display:none; border-color:#f59e0b;">
-        ⚠️ أنت تفتح الرابط من داخل تطبيق تواصل اجتماعي:<br>
-        1. اضغط على النقاط الثلاث <strong>(⋮)</strong> في الأعلى.<br>
-        2. اختر <strong>«الفتح في Chrome»</strong> (أو Safari للآيفون) ليظهر زر التثبيت المباشر.
-      </div>
-
-      <!-- 3. دليل التثبيت للآيفون Safari -->
-      <div id="ios-install-guide" class="install-guide-box" style="display:none;">
-        لتثبيت <strong>UniDay</strong> على الآيفون:<br>
-        1. اضغط على زر المشاركة <strong>(⬆️)</strong> في أسفل المتصفح.<br>
-        2. اختر <strong>«إضافة إلى الشاشة الرئيسية ➕»</strong> ثم اضغط <strong>إضافة</strong>.
-      </div>
-
-      <!-- 4. دليل احتياطي للأندرويد إذا لم يُفعّل الزر التلقائي بعد -->
-      <div id="android-fallback-guide" class="install-guide-box" style="display:none;">
-        لتثبيت <strong>UniDay</strong> على هاتفك:<br>
-        1. اضغط على النقاط الثلاث <strong>(⋮)</strong> في أعلى يمين المتصفح.<br>
-        2. اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.
-      </div>
-
-      <button onclick="dismissInstallModal()" style="background:transparent; border:none; color:#94a3b8; font-size:0.82rem; cursor:pointer; padding:6px 12px;">
-        المتابعة في المتصفح حالياً
-      </button>
-    </div>
-  </div>
-
-  <!-- نظام التثبيت الفوري لكود QR (يعمل فوراً حتى قبل تحميل السحابة) -->
+  <!-- التحكم في شاشة تنزيل ملف APK عند مسح كود QR -->
   <script>
-    let deferredInstallPrompt = null;
-    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const ua = navigator.userAgent || "";
-    const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-    const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|TikTok|Snapchat|BytedanceWebview/i.test(ua);
-    const forceInstallParam = new URLSearchParams(window.location.search).get("install") === "1";
+    // ضع هنا اسم ملف الـ APK المرفوع في GitHub أو رابط التنزيل المباشر من AppCreator24
+    const APK_DOWNLOAD_URL = "./UniDay.apk";
 
-    function openInstallModal() {
-      const modal = document.getElementById("uniday-install-modal");
-      const directBtn = document.getElementById("btn-direct-install");
-      const inAppBox = document.getElementById("inapp-browser-guide");
-      const iosBox = document.getElementById("ios-install-guide");
-      const fallbackBox = document.getElementById("android-fallback-guide");
+    const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isDownloadRoute = new URLSearchParams(window.location.search).get("download") === "1";
 
-      directBtn.style.display = "none";
-      inAppBox.style.display = "none";
-      iosBox.style.display = "none";
-      fallbackBox.style.display = "none";
-
-      if (deferredInstallPrompt) {
-        directBtn.style.display = "block";
-      } else if (isInAppBrowser) {
-        inAppBox.style.display = "block";
-      } else if (isIOSDevice) {
-        iosBox.style.display = "block";
-      } else {
-        fallbackBox.style.display = "block";
-      }
-      modal.style.display = "flex";
+    function openDownloadScreen() {
+      const btn = document.getElementById("apk-download-btn");
+      if (btn) btn.href = APK_DOWNLOAD_URL;
+      document.getElementById("qr-download-screen").style.display = "flex";
     }
 
-    function dismissInstallModal() {
-      document.getElementById("uniday-install-modal").style.display = "none";
-      try { localStorage.setItem("uniday_install_dismissed", String(Date.now())); } catch (e) {}
+    function closeDownloadScreen() {
+      document.getElementById("qr-download-screen").style.display = "none";
+      if (window.history && window.history.replaceState) {
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, "", cleanUrl);
+      }
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (!isStandaloneMode) {
-        const hdrBtn = document.getElementById("header-install-btn");
-        if (hdrBtn) hdrBtn.style.display = "inline-flex";
-        openInstallModal();
-      }
-    });
+    function onApkDownloadClick() {
+      document.getElementById("apk-install-hint").style.display = "block";
+    }
 
-    document.getElementById("btn-direct-install").addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("uniday-install-modal").style.display = "none";
-        const hdrBtn = document.getElementById("header-install-btn");
-        if (hdrBtn) hdrBtn.style.display = "none";
-      }
-      deferredInstallPrompt = null;
-    });
+    function toggleIosDownloadHelp() {
+      const box = document.getElementById("dl-ios-guide");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
 
-    window.addEventListener("appinstalled", () => {
-      document.getElementById("uniday-install-modal").style.display = "none";
+    if (isDownloadRoute && !isStandaloneApp) {
+      openDownloadScreen();
+    }
+    if (isStandaloneApp) {
       const hdrBtn = document.getElementById("header-install-btn");
       if (hdrBtn) hdrBtn.style.display = "none";
-    });
-
-    window.addEventListener("load", () => {
-      if (isStandaloneMode) return;
-      const hdrBtn = document.getElementById("header-install-btn");
-      if (hdrBtn) hdrBtn.style.display = "inline-flex";
-
-      const dismissedAt = Number(localStorage.getItem("uniday_install_dismissed") || 0);
-      const recentlyDismissed = (Date.now() - dismissedAt) < (24 * 60 * 60 * 1000);
-
-      if (forceInstallParam || (!recentlyDismissed && (isIOSDevice || isInAppBrowser))) {
-        openInstallModal();
-      }
-    });
+    }
   </script>
 
   <!-- Firebase SDK (Auth + Cloud Firestore + Cloud Messaging FCM) -->
@@ -1374,7 +1367,6 @@
       }
     }
 
-    // تشغيل العرض المحلي فوراً عند فتح التطبيق
     bootFromOfflineCache();
 
     onAuthStateChanged(auth, async (user) => {
