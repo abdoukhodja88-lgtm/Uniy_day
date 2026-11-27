@@ -958,7 +958,7 @@
     let userCreatedAt = "";
     let profile = { name: "", uni: "", avatar: "" };
     let widgets = { moyenne: false, exams: false };
-    let timeSlots = [...DEFAULT_SLOTS];
+    let timeSlots = DEFAULT_SLOTS.map(s => ({ ...s }));
     let schedule = [];
     let tasks = [];
     let notes = [];
@@ -971,6 +971,22 @@
     let editingDay = 0;
     let editingSlotIdx = 0;
     let editingHeaderSlotIdx = 0;
+
+    // تصفير جميع متغيرات الذاكرة المؤقتة لمنع تداخل البيانات بين الحسابات
+    function resetStateToEmpty(defaultName = "") {
+      userCreatedAt = "";
+      profile = { name: defaultName, uni: "", avatar: "" };
+      widgets = { moyenne: false, exams: false };
+      timeSlots = DEFAULT_SLOTS.map(s => ({ ...s }));
+      schedule = [];
+      tasks = [];
+      notes = [];
+      grades = [];
+      lastMoyenne = "";
+      examStartDate = "";
+      allAdminUsers = [];
+      tempAvatarData = "";
+    }
 
     // ===== نظام التحكم بزر الرجوع في الهاتف (History API) =====
     let ignoreNextPop = false;
@@ -999,7 +1015,6 @@
         ignoreNextPop = false;
         return;
       }
-      // إغلاق النوافذ المنبثقة أولاً إن وجدت
       for (const pid of POPUP_IDS) {
         const el = document.getElementById(pid);
         if (el && el.style.display === "flex") {
@@ -1007,7 +1022,6 @@
           return;
         }
       }
-      // ثم إغلاق الشاشات الكاملة المفتوحة
       for (const mid of MODAL_IDS) {
         const el = document.getElementById(mid);
         if (el && el.style.display === "block") {
@@ -1159,7 +1173,6 @@
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "block";
 
-        // إظهار زر الإدارة لحساب المطور فقط
         const isAdmin = user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
         document.getElementById("admin-open-btn").style.display = isAdmin ? "inline-flex" : "none";
 
@@ -1170,6 +1183,7 @@
         await loadUserDataFromCloud(user, true);
       } else {
         currentUser = null;
+        resetStateToEmpty();
         document.getElementById("admin-open-btn").style.display = "none";
         document.getElementById("app-screen").style.display = "none";
         document.getElementById("login-screen").style.display = "flex";
@@ -1185,6 +1199,8 @@
 
     async function logout() {
       if (confirm("هل تريد تسجيل الخروج من حسابك؟")) {
+        resetStateToEmpty();
+        renderAll();
         await signOut(auth);
       }
     }
@@ -1194,17 +1210,13 @@
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
       const initialName = pendingRegisterName || user.displayName || user.email?.split("@")[0] || "";
 
+      // تصفير الذاكرة المؤقتة أولاً قبل تحميل بيانات المستخدم الحالي
+      resetStateToEmpty(initialName);
+
       if (cached) {
         applyStateObject(cached);
-        renderAll();
-      } else {
-        profile = {
-          name: initialName,
-          uni: "",
-          avatar: ""
-        };
-        renderAll();
       }
+      renderAll();
 
       setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
       try {
@@ -1217,17 +1229,12 @@
           localStorage.setItem(cacheKey, JSON.stringify(cloudData));
           renderAll();
           setSyncStatus("☁️ متزامن");
-          // حفظ الإيميل إذا كان غير مسجل سابقاً
           if (!cloudData.email && user.email) {
             await setDoc(userRef, { email: user.email }, { merge: true });
           }
         } else {
+          resetStateToEmpty(initialName);
           userCreatedAt = new Date().toISOString();
-          profile = {
-            name: initialName,
-            uni: "",
-            avatar: ""
-          };
           pendingRegisterName = "";
           await saveData();
         }
@@ -1236,7 +1243,9 @@
         setSyncStatus("⚠️ وضع محلي (اضغط للمحاولة)", "#fca5a5");
         if (allowAutoRetry) {
           setTimeout(() => {
-            if (currentUser) loadUserDataFromCloud(currentUser, false);
+            if (currentUser && currentUser.uid === user.uid) {
+              loadUserDataFromCloud(currentUser, false);
+            }
           }, 3000);
         }
       }
@@ -1251,11 +1260,13 @@
       userCreatedAt = data.createdAt || data.updatedAt || "";
       profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: "" };
       widgets = data.widgets || { moyenne: false, exams: false };
-      timeSlots = (data.timeSlots && data.timeSlots.length) ? data.timeSlots : [...DEFAULT_SLOTS];
-      schedule = data.schedule || [];
-      tasks = data.tasks || [];
-      notes = data.notes || [];
-      grades = data.grades || [];
+      timeSlots = (data.timeSlots && data.timeSlots.length)
+        ? data.timeSlots.map(s => ({ ...s }))
+        : DEFAULT_SLOTS.map(s => ({ ...s }));
+      schedule = Array.isArray(data.schedule) ? [...data.schedule] : [];
+      tasks = Array.isArray(data.tasks) ? [...data.tasks] : [];
+      notes = Array.isArray(data.notes) ? [...data.notes] : [];
+      grades = Array.isArray(data.grades) ? [...data.grades] : [];
       lastMoyenne = data.lastMoyenne || "";
       examStartDate = data.examStartDate || "";
     }
@@ -2114,7 +2125,6 @@
     }
 
     function openNotifModal() {
-      // طلب إذن إشعارات النظام بصمت فقط إن كان المتصفح يدعمها (بدون إظهار alert أبداً)
       if ("Notification" in window && Notification.permission === "default") {
         try { Notification.requestPermission(); } catch (e) {}
       }
