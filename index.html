@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -25,26 +24,56 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 24px; }
 
-    /* شاشة تسجيل الدخول */
+    /* شاشة تسجيل الدخول وإنشاء الحساب */
     #login-screen {
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      min-height: 100vh; padding: 24px; text-align: center;
+      min-height: 100vh; padding: 20px; text-align: center;
     }
     .login-box {
-      background: var(--card); padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 360px;
-      border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      background: var(--card); padding: 26px 20px; border-radius: 22px; width: 100%; max-width: 380px;
+      border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
-    .login-box h1 { font-size: 1.7rem; margin-bottom: 6px; color: #93c5fd; }
-    .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; line-height: 1.5; }
-    .google-btn {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: #ffffff; color: #1f2937; font-weight: bold; font-size: 1rem; cursor: pointer;
+    .login-box h1 { font-size: 1.75rem; margin-bottom: 4px; color: #93c5fd; }
+    .login-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; line-height: 1.45; }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0f172a; padding: 5px; border-radius: 12px; margin-bottom: 16px;
+      border: 1px solid var(--border);
     }
-    .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .google-btn:active:not(:disabled) { transform: scale(0.98); }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted); padding: 9px;
+      border-radius: 9px; font-weight: bold; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--primary); color: #ffffff;
+    }
+
+    .auth-fields { display: flex; flex-direction: column; gap: 11px; text-align: right; }
+    .safe-note {
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; font-size: 0.76rem; padding: 8px 10px; border-radius: 10px; line-height: 1.45;
+    }
+    .submit-auth-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; margin-top: 4px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb); color: #ffffff;
+      font-weight: bold; font-size: 0.98rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .submit-auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .submit-auth-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .forgot-link {
+      background: none; border: none; color: #93c5fd; font-size: 0.8rem;
+      cursor: pointer; text-align: left; padding: 2px 0; text-decoration: underline;
+    }
     .auth-msg {
-      margin-top: 14px; font-size: 0.82rem; color: #fca5a5; line-height: 1.45; display: none;
+      margin-top: 12px; font-size: 0.82rem; color: #fca5a5; line-height: 1.45;
+      display: none; text-align: right; background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35); padding: 9px 11px; border-radius: 10px;
+    }
+    .auth-msg.success {
+      color: #6ee7b7; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4);
     }
 
     /* الواجهة الرئيسية */
@@ -55,9 +84,11 @@
     .header-title-row { display: flex; align-items: center; gap: 8px; }
     header h2 { font-size: 1.35rem; color: #f8fafc; }
     .sync-pill {
-      font-size: 0.7rem; padding: 2px 8px; border-radius: 12px;
+      font-size: 0.72rem; padding: 3px 9px; border-radius: 12px; cursor: pointer;
       background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+      user-select: none; transition: 0.15s;
     }
+    .sync-pill:active { transform: scale(0.94); }
     .date-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
     .logout-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
@@ -373,15 +404,44 @@
 </head>
 <body>
 
-  <!-- 1. شاشة تسجيل الدخول بحساب Google -->
+  <!-- 1. شاشة تسجيل الدخول أو إنشاء حساب خاص بالتطبيق -->
   <div id="login-screen">
     <div class="login-box">
       <h1>🎓 UniDay</h1>
-      <p id="login-subtitle">يوني داي — سجّل دخولك لحفظ توقيتك، واجباتك، وملاحظاتك في السحابة.</p>
-      <button id="google-login-btn" class="google-btn" onclick="loginWithGoogle()">
-        <span>🔵</span> الدخول بحساب Google
-      </button>
+      <p class="login-sub">يوني داي — فضاء الطالب الجامعي لحفظ التوقيت، الواجبات، والمعدل في السحابة.</p>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthMode('login')">تسجيل الدخول</button>
+        <button id="tab-register" class="auth-tab" onclick="switchAuthMode('register')">حساب جديد</button>
+      </div>
+
+      <div class="auth-fields">
+        <div id="reg-name-group" class="field-group" style="display:none;">
+          <label class="field-label">الاسم واللقب:</label>
+          <input type="text" id="auth-name" placeholder="مثلاً: عبد النور خوجة">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">البريد الإلكتروني (Email):</label>
+          <input type="email" id="auth-email" placeholder="example@gmail.com" dir="ltr" style="text-align:left;">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="pass-label">كلمة سر التطبيق:</label>
+          <input type="password" id="auth-password" placeholder="••••••••" dir="ltr" style="text-align:left;" onkeydown="if(event.key==='Enter') handleAuthSubmit()">
+        </div>
+
+        <div id="reg-safe-note" class="safe-note" style="display:none;">
+          🔒 اختر كلمة سر جديدة خاصة بتطبيق <strong>UniDay</strong> فقط (6 أحرف على الأقل — لا تستخدم كلمة سر بريدك الإلكتروني).
+        </div>
+
+        <button id="forgot-pass-btn" class="forgot-link" onclick="resetPassword()">نسيت كلمة السر؟ إرسال رابط تغيير للإيميل</button>
+
+        <button id="auth-submit-btn" class="submit-auth-btn" onclick="handleAuthSubmit()">دخول إلى حسابي ✓</button>
+      </div>
+
       <div id="auth-error-msg" class="auth-msg"></div>
+
       <div class="ak-footer" style="margin-top:18px;">
         <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
       </div>
@@ -394,7 +454,7 @@
       <div>
         <div class="header-title-row">
           <h2>🎓 UniDay</h2>
-          <span id="sync-status" class="sync-pill">☁️ جاهز</span>
+          <span id="sync-status" class="sync-pill" onclick="manualSync()" title="اضغط لإعادة المزامنة">☁️ جاهز</span>
         </div>
         <div class="date-sub" id="today-label"></div>
       </div>
@@ -729,18 +789,20 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Auth + Cloud Firestore) -->
+  <!-- Firebase SDK (Email/Password Auth + Cloud Firestore with Long Polling) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      sendPasswordResetEmail,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       doc,
       getDoc,
       setDoc
@@ -757,8 +819,9 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+    const db = initializeFirestore(app, {
+      experimentalForceLongPolling: true
+    });
 
     const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const GRID_DAYS = [
@@ -778,6 +841,8 @@
       { start: "16:00", end: "17:30" }
     ];
 
+    let authMode = "login";
+    let pendingRegisterName = "";
     let currentUser = null;
     let profile = { name: "", uni: "", avatar: "" };
     let widgets = { moyenne: false, exams: false };
@@ -802,9 +867,99 @@
       }
     }
 
-    // مراقبة حالة تسجيل الدخول في Firebase
+    function showAuthMsg(text, isSuccess = false) {
+      const msgEl = document.getElementById("auth-error-msg");
+      msgEl.textContent = text;
+      msgEl.className = isSuccess ? "auth-msg success" : "auth-msg";
+      msgEl.style.display = "block";
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("auth-error-msg").style.display = "none";
+
+      const isReg = mode === "register";
+      document.getElementById("tab-login").className = isReg ? "auth-tab" : "auth-tab active";
+      document.getElementById("tab-register").className = isReg ? "auth-tab active" : "auth-tab";
+      document.getElementById("reg-name-group").style.display = isReg ? "flex" : "none";
+      document.getElementById("reg-safe-note").style.display = isReg ? "block" : "none";
+      document.getElementById("forgot-pass-btn").style.display = isReg ? "none" : "inline-block";
+      document.getElementById("pass-label").textContent = isReg ? "أنشئ كلمة سر للتطبيق:" : "كلمة سر التطبيق:";
+      document.getElementById("auth-submit-btn").textContent = isReg ? "إنشاء حساب والدخول 🚀" : "دخول إلى حسابي ✓";
+    }
+
+    function translateFirebaseError(code) {
+      switch (code) {
+        case "auth/invalid-email":
+          return "⚠️ صيغة البريد الإلكتروني غير صحيحة.";
+        case "auth/user-not-found":
+        case "auth/wrong-password":
+        case "auth/invalid-credential":
+          return "❌ البريد الإلكتروني أو كلمة سر التطبيق غير صحيحة. إذا أول مرة تستعمل التطبيق اضغط على «حساب جديد» في الأعلى.";
+        case "auth/email-already-in-use":
+          return "⚠️ هذا البريد مسجّل من قبل! بدّل للتبويب «تسجيل الدخول» في الأعلى.";
+        case "auth/weak-password":
+          return "⚠️ كلمة السر قصيرة جداً — اكتب 6 أحرف أو أرقام على الأقل.";
+        case "auth/too-many-requests":
+          return "⏳ محاولات كثيرة متتالية، انتظر دقيقة ثم حاول مجدداً.";
+        case "auth/network-request-failed":
+          return "📡 تعذّر الاتصال بالإنترنت، تحقق من الشبكة.";
+        default:
+          return "❌ حدث خطأ: " + code;
+      }
+    }
+
+    async function handleAuthSubmit() {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const name = document.getElementById("auth-name").value.trim();
+      const btn = document.getElementById("auth-submit-btn");
+
+      document.getElementById("auth-error-msg").style.display = "none";
+
+      if (!email || !password) {
+        return showAuthMsg("⚠️ أدخل البريد الإلكتروني وكلمة سر التطبيق.");
+      }
+
+      if (authMode === "register") {
+        if (!name) return showAuthMsg("⚠️ اكتب اسمك ولقبك ليظهر في ملفك الشخصي.");
+        if (password.length < 6) return showAuthMsg("⚠️ كلمة السر يجب أن تكون 6 أحرف على الأقل.");
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = authMode === "register" ? "⏳ جاري إنشاء الحساب..." : "⏳ جاري الدخول...";
+
+        if (authMode === "register") {
+          pendingRegisterName = name;
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        pendingRegisterName = "";
+        btn.disabled = false;
+        btn.textContent = authMode === "register" ? "إنشاء حساب والدخول 🚀" : "دخول إلى حسابي ✓";
+        showAuthMsg(translateFirebaseError(err.code));
+      }
+    }
+
+    async function resetPassword() {
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) {
+        return showAuthMsg("⚠️ اكتب بريدك الإلكتروني في الخانة أعلاه أولاً ثم اضغط على «نسيت كلمة السر؟».");
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg("✅ تم إرسال رابط تعيين كلمة سر جديدة إلى بريدك الإلكتروني (تفقد البريد الوارد أو الرسائل غير المرغوب فيها Spam).", true);
+      } catch (err) {
+        showAuthMsg(translateFirebaseError(err.code));
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
-      const loginBtn = document.getElementById("google-login-btn");
+      const btn = document.getElementById("auth-submit-btn");
       if (user) {
         currentUser = user;
         document.getElementById("login-screen").style.display = "none";
@@ -813,41 +968,19 @@
         document.getElementById("today-label").textContent =
           `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
 
-        await loadUserDataFromCloud(user);
+        await loadUserDataFromCloud(user, true);
       } else {
         currentUser = null;
         document.getElementById("app-screen").style.display = "none";
         document.getElementById("login-screen").style.display = "flex";
-        loginBtn.disabled = false;
-        loginBtn.innerHTML = `<span>🔵</span> الدخول بحساب Google`;
+        btn.disabled = false;
+        btn.textContent = authMode === "register" ? "إنشاء حساب والدخول 🚀" : "دخول إلى حسابي ✓";
       }
     });
 
-    async function loginWithGoogle() {
-      const errBox = document.getElementById("auth-error-msg");
-      const btn = document.getElementById("google-login-btn");
-      errBox.style.display = "none";
-
-      if (window.location.protocol === "file:") {
-        errBox.style.display = "block";
-        errBox.textContent = "⚠️ تسجيل الدخول بـ Google يشتغل بعد رفع الكود على GitHub Pages (لا يعمل من ملف محلي file://).";
-        return;
-      }
-
-      try {
-        btn.disabled = true;
-        btn.textContent = "⏳ جاري الاتصال بحساب Google...";
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        btn.disabled = false;
-        btn.innerHTML = `<span>🔵</span> الدخول بحساب Google`;
-        errBox.style.display = "block";
-        if (err.code === "auth/unauthorized-domain") {
-          errBox.textContent = "⚠️ هذا الرابط غير مضاف بعد في Firebase: ادخل لـ Authentication > Settings > Authorized domains وأضف رابط GitHub Pages تاعك.";
-        } else {
-          errBox.textContent = "❌ تعذر الدخول: " + (err.message || err.code);
-        }
-      }
+    async function manualSync() {
+      if (!currentUser) return;
+      await loadUserDataFromCloud(currentUser, false);
     }
 
     async function logout() {
@@ -856,24 +989,23 @@
       }
     }
 
-    async function loadUserDataFromCloud(user) {
+    async function loadUserDataFromCloud(user, allowAutoRetry = true) {
       const cacheKey = `uniday_cache_${user.uid}`;
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      const initialName = pendingRegisterName || user.displayName || user.email?.split("@")[0] || "";
 
-      // تحميل فوري من الكاش المحلي إن وجد
       if (cached) {
         applyStateObject(cached);
         renderAll();
       } else {
         profile = {
-          name: user.displayName || "",
+          name: initialName,
           uni: "",
-          avatar: user.photoURL || ""
+          avatar: ""
         };
         renderAll();
       }
 
-      // جلب أحدث نسخة من Firestore
       setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
       try {
         const userRef = doc(db, "users", user.uid);
@@ -886,17 +1018,22 @@
           renderAll();
           setSyncStatus("☁️ متزامن");
         } else {
-          // أول دخول للطالب: إنشاء ملفه في السحابة بمعلومات Google
           profile = {
-            name: user.displayName || "",
+            name: initialName,
             uni: "",
-            avatar: user.photoURL || ""
+            avatar: ""
           };
+          pendingRegisterName = "";
           await saveData();
         }
       } catch (e) {
         console.error("Firestore load error:", e);
-        setSyncStatus("⚠️ وضع محلي", "#fca5a5");
+        setSyncStatus("⚠️ وضع محلي (اضغط للمحاولة)", "#fca5a5");
+        if (allowAutoRetry) {
+          setTimeout(() => {
+            if (currentUser) loadUserDataFromCloud(currentUser, false);
+          }, 3000);
+        }
       }
 
       const todayStr = new Date().toISOString().split("T")[0];
@@ -906,7 +1043,7 @@
     }
 
     function applyStateObject(data) {
-      profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: currentUser?.photoURL || "" };
+      profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: "" };
       widgets = data.widgets || { moyenne: false, exams: false };
       timeSlots = (data.timeSlots && data.timeSlots.length) ? data.timeSlots : [...DEFAULT_SLOTS];
       schedule = data.schedule || [];
@@ -942,7 +1079,7 @@
         setSyncStatus("☁️ متزامن");
       } catch (e) {
         console.error("Firestore save error:", e);
-        setSyncStatus("⚠️ خطأ مزامنة", "#fca5a5");
+        setSyncStatus("⚠️ خطأ مزامنة (اضغط للمحاولة)", "#fca5a5");
       }
     }
 
@@ -1675,9 +1812,11 @@
       }
     }
 
-    // ربط جميع الدوال بالواجهة (window)
     Object.assign(window, {
-      loginWithGoogle,
+      switchAuthMode,
+      handleAuthSubmit,
+      resetPassword,
+      manualSync,
       logout,
       openProfileModal,
       handleProfileImage,
