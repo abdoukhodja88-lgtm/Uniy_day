@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UniDay - يوني داي</title>
+
+  <!-- إعدادات تثبيت التطبيق PWA للأندرويد والآيفون -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="UniDay">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2997/2997322.png">
+
   <style>
     :root {
       --bg: #0f172a;
@@ -26,7 +35,7 @@
 
     /* إشعار علوي سريع داخل التطبيق (Toast) */
     .inapp-toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120%);
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-130%);
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1px solid #60a5fa; color: #f8fafc;
       padding: 11px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 600;
@@ -422,7 +431,12 @@
     }
     .user-admin-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
 
-    /* مركز التنبيهات داخل التطبيق */
+    /* مركز التنبيهات + زر تفعيل إشعارات الخلفية */
+    .push-setup-card {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .push-status-text { font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; }
     .notif-card-item {
       background: #0f172a; border: 1px solid var(--border); border-right: 4px solid var(--warning);
       border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
@@ -632,13 +646,21 @@
     </div>
   </div>
 
-  <!-- نافذة مركز التنبيهات والإشعارات -->
+  <!-- نافذة مركز التنبيهات وإشعارات الهاتف -->
   <div id="notif-overlay" class="popup-overlay">
     <div class="popup-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3 style="color:#fcd34d;">🔔 مركز التنبيهات</h3>
-        <span style="font-size:0.74rem; color:#6ee7b7; background:rgba(16,185,129,0.15); padding:3px 8px; border-radius:8px;">مفعّل تلقائياً</span>
+        <span id="push-pill-badge" style="font-size:0.72rem; color:#93c5fd; background:rgba(59,130,246,0.16); padding:3px 8px; border-radius:8px;">PWA</span>
       </div>
+
+      <div class="push-setup-card">
+        <div id="push-status-text" class="push-status-text">
+          📲 فعّل إشعارات شريط الهاتف لتصلك تنبيهات الواجبات القريبة تلقائياً حتى والتطبيق مغلوق.
+        </div>
+        <button id="enable-push-btn" class="btn btn-accent" onclick="initPushNotifications(true)">📲 تفعيل إشعارات شريط الهاتف</button>
+      </div>
+
       <div id="notif-modal-list"></div>
       <button class="btn btn-outline" onclick="closePopup('notif-overlay')">إغلاق</button>
     </div>
@@ -896,7 +918,7 @@
     <div id="admin-users-list"></div>
   </div>
 
-  <!-- Firebase SDK (Email/Password Auth + Cloud Firestore with Long Polling) -->
+  <!-- Firebase SDK (Auth + Cloud Firestore + Cloud Messaging FCM) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -916,6 +938,12 @@
       collection,
       getDocs
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getMessaging,
+      getToken,
+      onMessage,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDyvBrSFXSo_LdkW8j9y5H_IZQorISHUrY",
@@ -926,6 +954,7 @@
       appId: "1:559255914429:web:c5d5f57760a5b85c5c74d4"
     };
 
+    const VAPID_KEY = "BB7oC2cVyDzvfZ8hiOAW1GXTwJ_Jxj7W_VxIbL2Pdu7SSausQQu3YmEZLrkEG1TJkGvQaNUk8XI8147m2Gy-OGA";
     const ADMIN_EMAIL = "abdoukhodja88@gmail.com";
 
     const app = initializeApp(firebaseConfig);
@@ -956,6 +985,8 @@
     let pendingRegisterName = "";
     let currentUser = null;
     let userCreatedAt = "";
+    let currentFcmToken = "";
+    let messagingInstance = null;
     let profile = { name: "", uni: "", avatar: "" };
     let widgets = { moyenne: false, exams: false };
     let timeSlots = DEFAULT_SLOTS.map(s => ({ ...s }));
@@ -975,6 +1006,7 @@
     // تصفير جميع متغيرات الذاكرة المؤقتة لمنع تداخل البيانات بين الحسابات
     function resetStateToEmpty(defaultName = "") {
       userCreatedAt = "";
+      currentFcmToken = "";
       profile = { name: defaultName, uni: "", avatar: "" };
       widgets = { moyenne: false, exams: false };
       timeSlots = DEFAULT_SLOTS.map(s => ({ ...s }));
@@ -1064,7 +1096,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3800);
     }
 
     function setSyncStatus(text, color = "#6ee7b7") {
@@ -1181,6 +1213,8 @@
           `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
 
         await loadUserDataFromCloud(user, true);
+        // تحديث رمز إشعارات الهاتف تلقائياً إذا سبق للطالب منحه الإذن
+        await initPushNotifications(false);
       } else {
         currentUser = null;
         resetStateToEmpty();
@@ -1192,9 +1226,112 @@
       }
     });
 
+    // ===== نظام إشعارات الخلفية Firebase Cloud Messaging (FCM) =====
+    function updatePushStatusUI() {
+      const statusEl = document.getElementById("push-status-text");
+      const btnEl = document.getElementById("enable-push-btn");
+      const pillEl = document.getElementById("push-pill-badge");
+      if (!statusEl || !btnEl || !pillEl) return;
+
+      const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+      if (perm === "granted" && currentFcmToken) {
+        statusEl.innerHTML = "✅ <strong>إشعارات شريط الهاتف مفعّلة!</strong> ستصلك التنبيهات التلقائية فور اقتراب موعد أي واجب غير مكتمل.";
+        btnEl.textContent = "🔄 تحديث ربط الإشعارات";
+        btnEl.className = "btn btn-outline";
+        pillEl.textContent = "مفعّل ✓";
+        pillEl.style.color = "#6ee7b7";
+        pillEl.style.background = "rgba(16,185,129,0.18)";
+      } else if (perm === "denied") {
+        statusEl.innerHTML = "❌ <strong>الإشعارات محظورة:</strong> افتح إعدادات الموقع في المتصفح واسمح بالإشعارات لـ UniDay.";
+        btnEl.textContent = "إعادة المحاولة";
+        btnEl.className = "btn btn-danger";
+        pillEl.textContent = "محظور";
+        pillEl.style.color = "#fca5a5";
+      } else {
+        statusEl.innerHTML = "📲 فعّل إشعارات شريط الهاتف لتصلك تنبيهات الواجبات القريبة تلقائياً حتى والتطبيق مغلوق.";
+        btnEl.textContent = "📲 تفعيل إشعارات شريط الهاتف";
+        btnEl.className = "btn btn-accent";
+        pillEl.textContent = "غير مفعّل";
+        pillEl.style.color = "#fcd34d";
+      }
+    }
+
+    async function initPushNotifications(askPermission = false) {
+      try {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+          if (askPermission) {
+            showToast("⚠️ لتفعيل الإشعارات: افتح الرابط في Chrome وثبّت التطبيق على الشاشة الرئيسية.");
+          }
+          updatePushStatusUI();
+          return false;
+        }
+
+        const supported = await isSupported();
+        if (!supported) {
+          if (askPermission) {
+            showToast("⚠️ افتح الرابط في Chrome أو ثبّته على الشاشة الرئيسية لتفعيل إشعارات الخلفية.");
+          }
+          updatePushStatusUI();
+          return false;
+        }
+
+        let perm = Notification.permission;
+        if (perm === "default" && askPermission) {
+          perm = await Notification.requestPermission();
+        }
+
+        updatePushStatusUI();
+
+        if (perm !== "granted") {
+          if (askPermission && perm === "denied") {
+            showToast("❌ الإشعارات محظورة من إعدادات المتصفح، فعّلها من إعدادات الموقع.");
+          }
+          return false;
+        }
+
+        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        await navigator.serviceWorker.ready;
+
+        if (!messagingInstance) {
+          messagingInstance = getMessaging(app);
+          onMessage(messagingInstance, (payload) => {
+            const title = payload.notification?.title || "🔔 تذكير UniDay";
+            const body = payload.notification?.body || "";
+            showToast(`${title}${body ? " — " + body : ""}`);
+          });
+        }
+
+        const token = await getToken(messagingInstance, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: registration
+        });
+
+        if (token && currentUser) {
+          currentFcmToken = token;
+          await setDoc(doc(db, "users", currentUser.uid), {
+            fcmToken: token,
+            fcmUpdatedAt: new Date().toISOString()
+          }, { merge: true });
+          updatePushStatusUI();
+          if (askPermission) {
+            showToast("✅ تم تفعيل إشعارات شريط الهاتف بنجاح!");
+          }
+          return true;
+        }
+      } catch (err) {
+        console.error("FCM error:", err);
+        if (askPermission) {
+          showToast("⚠️ تأكد من وجود ملف firebase-messaging-sw.js في مستودع GitHub.");
+        }
+      }
+      updatePushStatusUI();
+      return false;
+    }
+
     async function manualSync() {
       if (!currentUser) return;
       await loadUserDataFromCloud(currentUser, false);
+      await initPushNotifications(false);
     }
 
     async function logout() {
@@ -1210,7 +1347,6 @@
       const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
       const initialName = pendingRegisterName || user.displayName || user.email?.split("@")[0] || "";
 
-      // تصفير الذاكرة المؤقتة أولاً قبل تحميل بيانات المستخدم الحالي
       resetStateToEmpty(initialName);
 
       if (cached) {
@@ -1258,6 +1394,7 @@
 
     function applyStateObject(data) {
       userCreatedAt = data.createdAt || data.updatedAt || "";
+      currentFcmToken = data.fcmToken || "";
       profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: "" };
       widgets = data.widgets || { moyenne: false, exams: false };
       timeSlots = (data.timeSlots && data.timeSlots.length)
@@ -1292,6 +1429,9 @@
         examStartDate,
         updatedAt: nowIso
       };
+      if (currentFcmToken) {
+        payload.fcmToken = currentFcmToken;
+      }
 
       localStorage.setItem(`uniday_cache_${currentUser.uid}`, JSON.stringify(payload));
       setSyncStatus("⏳ يحفظ...", "#fcd34d");
@@ -1316,6 +1456,7 @@
       renderGradesList();
       renderExams();
       updateNotificationBadge();
+      updatePushStatusUI();
     }
 
     // ===== لوحة تحكم الأدمن =====
@@ -1351,8 +1492,7 @@
         document.getElementById("admin-total-users").textContent = "!";
         listEl.innerHTML = `
           <div class="alert-banner" style="display:block;">
-            ⚠️ تعذر قراءة قائمة المسجلين بسبب قواعد Firestore.<br>
-            ادخل في Firebase إلى <strong>Firestore Database ← Rules</strong> وتأكد من السماح لحسابك بالقراءة.
+            ⚠️ تعذر قراءة قائمة المسجلين بسبب قواعد Firestore.
           </div>
         `;
       }
@@ -1384,11 +1524,12 @@
         const classesCount = Array.isArray(u.schedule) ? u.schedule.length : 0;
         const tasksCount = Array.isArray(u.tasks) ? u.tasks.length : 0;
         const lastDate = u.updatedAt ? u.updatedAt.split("T")[0] : "---";
+        const pushTag = u.fcmToken ? " • 🔔" : "";
 
         return `
           <div class="user-admin-card">
             <div class="user-admin-top">
-              <div class="user-admin-name">#${idx + 1} • ${name}</div>
+              <div class="user-admin-name">#${idx + 1} • ${name}${pushTag}</div>
               <span class="user-admin-badge">${classesCount} حصص • ${tasksCount} واجبات</span>
             </div>
             <div class="user-admin-meta" dir="ltr" style="text-align:right;">📧 ${email}</div>
@@ -2125,18 +2266,14 @@
     }
 
     function openNotifModal() {
-      if ("Notification" in window && Notification.permission === "default") {
-        try { Notification.requestPermission(); } catch (e) {}
-      }
-
+      updatePushStatusUI();
       const items = buildActiveNotifications();
       const container = document.getElementById("notif-modal-list");
 
       if (items.length === 0) {
         container.innerHTML = `
-          <div style="text-align:center; padding:18px 8px; color:var(--muted); font-size:0.86rem; line-height:1.6;">
-            🎉 لا توجد تنبيهات عاجلة حالياً.<br>
-            سيتم تنبيهك هنا تلقائياً عند اقتراب موعد تسليم واجب أو اقتراب الامتحانات.
+          <div style="text-align:center; padding:14px 8px; color:var(--muted); font-size:0.84rem; line-height:1.6;">
+            🎉 لا توجد تنبيهات عاجلة حالياً.
           </div>
         `;
       } else {
@@ -2161,10 +2298,6 @@
         const names = urgentTasks.map(t => t.title).join("، ");
         banner.style.display = "block";
         banner.innerHTML = `⚠️ <strong>تذكير واجبات قريبة:</strong> ${names}`;
-
-        if ("Notification" in window && Notification.permission === "granted") {
-          try { new Notification("⚠️ موعد تسليم واجب قريب!", { body: `لم تنجز بعد: ${names}` }); } catch (e) {}
-        }
       } else {
         banner.style.display = "none";
       }
@@ -2174,6 +2307,7 @@
       switchAuthMode,
       handleAuthSubmit,
       resetPassword,
+      initPushNotifications,
       manualSync,
       logout,
       openAdminModal,
