@@ -111,6 +111,14 @@
     .date-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
+    .install-header-btn {
+      display: none; align-items: center; gap: 4px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff;
+      border: 1px solid #60a5fa; padding: 6px 10px; border-radius: 10px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .install-header-btn:active { transform: scale(0.95); }
+
     .admin-btn {
       display: none; align-items: center; gap: 4px;
       background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b4b;
@@ -412,23 +420,20 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
     }
     .admin-stat-box {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid #3b82f6; border-radius: 16px; padding: 16px 12px; text-align: center;
+      background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid #3b82f6;
+      border-radius: 16px; padding: 16px 12px; text-align: center;
     }
     .admin-stat-box.gold { border-color: #f59e0b; }
     .admin-stat-num { font-size: 2rem; font-weight: 800; color: #ffffff; line-height: 1.1; }
     .admin-stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
+
     .user-admin-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 9px;
-      display: flex; flex-direction: column; gap: 5px;
+      padding: 12px 14px; margin-bottom: 9px; display: flex; flex-direction: column; gap: 5px;
     }
     .user-admin-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .user-admin-name { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
-    .user-admin-badge {
-      font-size: 0.7rem; padding: 2px 8px; border-radius: 8px;
-      background: rgba(59, 130, 246, 0.18); color: #93c5fd;
-    }
+    .user-admin-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 8px; background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
     .user-admin-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
 
     /* مركز التنبيهات + زر تفعيل إشعارات الخلفية */
@@ -471,6 +476,31 @@
     .widget-option {
       display: flex; justify-content: space-between; align-items: center;
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+
+    /* نافذة التثبيت الفوري عند مسح كود QR */
+    .install-modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+      z-index: 350; align-items: flex-end; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .install-modal-card {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid #3b82f6; border-radius: 24px; padding: 22px 18px;
+      width: 100%; max-width: 420px; text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .direct-install-btn {
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+      font-size: 1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+    .direct-install-btn:active { transform: scale(0.98); }
+    .install-guide-box {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #334155;
+      border-radius: 14px; padding: 12px; font-size: 0.83rem; color: #e2e8f0;
+      line-height: 1.7; text-align: right; margin-bottom: 10px;
     }
   </style>
 </head>
@@ -534,6 +564,7 @@
         <div class="date-sub" id="today-label"></div>
       </div>
       <div class="header-actions">
+        <button id="header-install-btn" class="install-header-btn" onclick="openInstallModal()">📲 تثبيت</button>
         <button id="admin-open-btn" class="admin-btn" onclick="openAdminModal()">🛡️ الإدارة</button>
         <button class="logout-btn" onclick="logout()">خروج</button>
       </div>
@@ -611,13 +642,11 @@
         <div class="mini-num" id="daily-count">0</div>
         <div class="mini-title">حصص اليوم</div>
       </div>
-
       <div class="mini-card card-amber clickable" onclick="openWeeklyModal()">
         <span class="mini-icon">📅</span>
         <div class="mini-num" id="weekly-count">0</div>
         <div class="mini-title">التوقيت الأسبوعي</div>
       </div>
-
       <div class="mini-card card-purple clickable" onclick="openNotesModal()">
         <span class="mini-icon">📓</span>
         <div class="mini-num" id="notes-count">0</div>
@@ -632,7 +661,6 @@
         <div class="mini-num" id="moyenne-preview">--</div>
         <div class="mini-title">حساب المعدل</div>
       </div>
-
       <div id="widget-card-exams" class="mini-card card-rose clickable" style="display:none;" onclick="openExamsModal()">
         <span class="mini-icon">⏳</span>
         <div class="mini-num" id="exams-preview">--</div>
@@ -815,13 +843,11 @@
       <h2>📓 ملاحظات المراجعة</h2>
       <button class="btn btn-outline" onclick="closeModal('notes-modal')">رجوع</button>
     </div>
-
     <div class="form-box" style="border-color:var(--purple);">
       <input type="text" id="note-title" placeholder="عنوان الملاحظة أو المادة...">
       <textarea id="note-body" placeholder="اكتب ملخصك أو النقاط المهمة للمراجعة هنا..."></textarea>
       <button class="btn btn-purple" onclick="addNote()">+ حفظ الملاحظة</button>
     </div>
-
     <div id="notes-list"></div>
   </div>
 
@@ -918,6 +944,127 @@
     <div id="admin-users-list"></div>
   </div>
 
+  <!-- نافذة التثبيت الفوري عند فتح الرابط أو مسح كود QR -->
+  <div id="uniday-install-modal" class="install-modal-overlay">
+    <div class="install-modal-card">
+      <div style="font-size:44px; margin-bottom:6px;">🎓</div>
+      <h3 style="font-size:1.2rem; color:#ffffff; margin-bottom:6px;">ثبّت تطبيق UniDay على هاتفك</h3>
+      <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.55; margin-bottom:16px;">
+        اعرف حصتك القادمة والقاعة حتى <strong>بدون إنترنت</strong>، واستلم تنبيهات الواجبات والامتحانات تلقائياً.
+      </p>
+
+      <!-- 1. زر التثبيت المباشر بضغطة واحدة (للأندرويد) -->
+      <button id="btn-direct-install" class="direct-install-btn" style="display:none;">
+        ⬇️ تثبيت التطبيق الآن (ضغطة واحدة)
+      </button>
+
+      <!-- 2. تنبيه المتصفح الداخلي (ماسنجر / إنستغرام / تيليغرام) -->
+      <div id="inapp-browser-guide" class="install-guide-box" style="display:none; border-color:#f59e0b;">
+        ⚠️ أنت تفتح الرابط من داخل تطبيق تواصل اجتماعي:<br>
+        1. اضغط على النقاط الثلاث <strong>(⋮)</strong> في الأعلى.<br>
+        2. اختر <strong>«الفتح في Chrome»</strong> (أو Safari للآيفون) ليظهر زر التثبيت المباشر.
+      </div>
+
+      <!-- 3. دليل التثبيت للآيفون Safari -->
+      <div id="ios-install-guide" class="install-guide-box" style="display:none;">
+        لتثبيت <strong>UniDay</strong> على الآيفون:<br>
+        1. اضغط على زر المشاركة <strong>(⬆️)</strong> في أسفل المتصفح.<br>
+        2. اختر <strong>«إضافة إلى الشاشة الرئيسية ➕»</strong> ثم اضغط <strong>إضافة</strong>.
+      </div>
+
+      <!-- 4. دليل احتياطي للأندرويد إذا لم يُفعّل الزر التلقائي بعد -->
+      <div id="android-fallback-guide" class="install-guide-box" style="display:none;">
+        لتثبيت <strong>UniDay</strong> على هاتفك:<br>
+        1. اضغط على النقاط الثلاث <strong>(⋮)</strong> في أعلى يمين المتصفح.<br>
+        2. اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.
+      </div>
+
+      <button onclick="dismissInstallModal()" style="background:transparent; border:none; color:#94a3b8; font-size:0.82rem; cursor:pointer; padding:6px 12px;">
+        المتابعة في المتصفح حالياً
+      </button>
+    </div>
+  </div>
+
+  <!-- نظام التثبيت الفوري لكود QR (يعمل فوراً حتى قبل تحميل السحابة) -->
+  <script>
+    let deferredInstallPrompt = null;
+    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent || "";
+    const isIOSDevice = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|TikTok|Snapchat|BytedanceWebview/i.test(ua);
+    const forceInstallParam = new URLSearchParams(window.location.search).get("install") === "1";
+
+    function openInstallModal() {
+      const modal = document.getElementById("uniday-install-modal");
+      const directBtn = document.getElementById("btn-direct-install");
+      const inAppBox = document.getElementById("inapp-browser-guide");
+      const iosBox = document.getElementById("ios-install-guide");
+      const fallbackBox = document.getElementById("android-fallback-guide");
+
+      directBtn.style.display = "none";
+      inAppBox.style.display = "none";
+      iosBox.style.display = "none";
+      fallbackBox.style.display = "none";
+
+      if (deferredInstallPrompt) {
+        directBtn.style.display = "block";
+      } else if (isInAppBrowser) {
+        inAppBox.style.display = "block";
+      } else if (isIOSDevice) {
+        iosBox.style.display = "block";
+      } else {
+        fallbackBox.style.display = "block";
+      }
+      modal.style.display = "flex";
+    }
+
+    function dismissInstallModal() {
+      document.getElementById("uniday-install-modal").style.display = "none";
+      try { localStorage.setItem("uniday_install_dismissed", String(Date.now())); } catch (e) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandaloneMode) {
+        const hdrBtn = document.getElementById("header-install-btn");
+        if (hdrBtn) hdrBtn.style.display = "inline-flex";
+        openInstallModal();
+      }
+    });
+
+    document.getElementById("btn-direct-install").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("uniday-install-modal").style.display = "none";
+        const hdrBtn = document.getElementById("header-install-btn");
+        if (hdrBtn) hdrBtn.style.display = "none";
+      }
+      deferredInstallPrompt = null;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      document.getElementById("uniday-install-modal").style.display = "none";
+      const hdrBtn = document.getElementById("header-install-btn");
+      if (hdrBtn) hdrBtn.style.display = "none";
+    });
+
+    window.addEventListener("load", () => {
+      if (isStandaloneMode) return;
+      const hdrBtn = document.getElementById("header-install-btn");
+      if (hdrBtn) hdrBtn.style.display = "inline-flex";
+
+      const dismissedAt = Number(localStorage.getItem("uniday_install_dismissed") || 0);
+      const recentlyDismissed = (Date.now() - dismissedAt) < (24 * 60 * 60 * 1000);
+
+      if (forceInstallParam || (!recentlyDismissed && (isIOSDevice || isInAppBrowser))) {
+        openInstallModal();
+      }
+    });
+  </script>
+
   <!-- Firebase SDK (Auth + Cloud Firestore + Cloud Messaging FCM) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -959,9 +1106,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = initializeFirestore(app, {
-      experimentalForceLongPolling: true
-    });
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
     const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const GRID_DAYS = [
@@ -971,7 +1116,6 @@
       { idx: 3, ar: "الأربعاء", en: "Wed" },
       { idx: 4, ar: "الخميس", en: "Thu" }
     ];
-
     const DEFAULT_SLOTS = [
       { start: "08:00", end: "09:30" },
       { start: "09:30", end: "11:00" },
@@ -984,6 +1128,11 @@
     let authMode = "login";
     let pendingRegisterName = "";
     let currentUser = null;
+    let offlineSession = null;
+    try {
+      offlineSession = JSON.parse(localStorage.getItem("uniday_last_session") || "null");
+    } catch (e) {}
+
     let userCreatedAt = "";
     let currentFcmToken = "";
     let messagingInstance = null;
@@ -997,13 +1146,11 @@
     let lastMoyenne = "";
     let examStartDate = "";
     let allAdminUsers = [];
-
     let tempAvatarData = "";
     let editingDay = 0;
     let editingSlotIdx = 0;
     let editingHeaderSlotIdx = 0;
 
-    // تصفير جميع متغيرات الذاكرة المؤقتة لمنع تداخل البيانات بين الحسابات
     function resetStateToEmpty(defaultName = "") {
       userCreatedAt = "";
       currentFcmToken = "";
@@ -1038,35 +1185,22 @@
       "exams-modal"
     ];
 
-    try {
-      history.replaceState({ base: true }, "");
-    } catch (e) {}
+    try { history.replaceState({ base: true }, ""); } catch (e) {}
 
     window.addEventListener("popstate", () => {
-      if (ignoreNextPop) {
-        ignoreNextPop = false;
-        return;
-      }
+      if (ignoreNextPop) { ignoreNextPop = false; return; }
       for (const pid of POPUP_IDS) {
         const el = document.getElementById(pid);
-        if (el && el.style.display === "flex") {
-          el.style.display = "none";
-          return;
-        }
+        if (el && el.style.display === "flex") { el.style.display = "none"; return; }
       }
       for (const mid of MODAL_IDS) {
         const el = document.getElementById(mid);
-        if (el && el.style.display === "block") {
-          el.style.display = "none";
-          return;
-        }
+        if (el && el.style.display === "block") { el.style.display = "none"; return; }
       }
     });
 
     function pushOverlayHistory(id) {
-      try {
-        history.pushState({ overlay: id }, "");
-      } catch (e) {}
+      try { history.pushState({ overlay: id }, ""); } catch (e) {}
     }
 
     function closePopup(id) {
@@ -1107,6 +1241,50 @@
       }
     }
 
+    // ===== الإقلاع الفوري من الذاكرة المحلية بدون انتظار الإنترنت =====
+    function bootFromOfflineCache() {
+      if (!offlineSession || !offlineSession.uid) return;
+      const cached = JSON.parse(localStorage.getItem(`uniday_cache_${offlineSession.uid}`) || "null");
+      if (!cached) return;
+
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("app-screen").style.display = "block";
+      document.getElementById("admin-open-btn").style.display = offlineSession.isAdmin ? "inline-flex" : "none";
+
+      const now = new Date();
+      document.getElementById("today-label").textContent = `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
+
+      applyStateObject(cached);
+      renderAll();
+
+      const todayStr = now.toISOString().split("T")[0];
+      document.getElementById("task-date").value = todayStr;
+      document.getElementById("ex-date").value = examStartDate || todayStr;
+      checkAllReminders();
+
+      if (navigator.onLine) {
+        setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
+      } else {
+        setSyncStatus("📴 وضع أوفلاين (محفوظ)", "#93c5fd");
+      }
+    }
+
+    window.addEventListener("offline", () => {
+      setSyncStatus("📴 وضع أوفلاين (محفوظ)", "#93c5fd");
+    });
+
+    window.addEventListener("online", async () => {
+      setSyncStatus("⏳ عاد الإنترنت، جاري المزامنة...", "#fcd34d");
+      if (currentUser) {
+        const isDirty = localStorage.getItem(`uniday_dirty_${currentUser.uid}`) === "1";
+        if (isDirty) {
+          await saveData();
+        } else {
+          await loadUserDataFromCloud(currentUser, false);
+        }
+      }
+    });
+
     function showAuthMsg(text, isSuccess = false) {
       const msgEl = document.getElementById("auth-error-msg");
       msgEl.textContent = text;
@@ -1117,7 +1295,6 @@
     function switchAuthMode(mode) {
       authMode = mode;
       document.getElementById("auth-error-msg").style.display = "none";
-
       const isReg = mode === "register";
       document.getElementById("tab-login").className = isReg ? "auth-tab" : "auth-tab active";
       document.getElementById("tab-register").className = isReg ? "auth-tab active" : "auth-tab";
@@ -1160,7 +1337,6 @@
       if (!email || !password) {
         return showAuthMsg("⚠️ أدخل البريد الإلكتروني وكلمة سر التطبيق.");
       }
-
       if (authMode === "register") {
         if (!name) return showAuthMsg("⚠️ اكتب اسمك ولقبك ليظهر في ملفك الشخصي.");
         if (password.length < 6) return showAuthMsg("⚠️ كلمة السر يجب أن تكون 6 أحرف على الأقل.");
@@ -1198,24 +1374,35 @@
       }
     }
 
+    // تشغيل العرض المحلي فوراً عند فتح التطبيق
+    bootFromOfflineCache();
+
     onAuthStateChanged(auth, async (user) => {
       const btn = document.getElementById("auth-submit-btn");
       if (user) {
         currentUser = user;
+        const isAdmin = !!(user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+        offlineSession = { uid: user.uid, email: user.email || "", isAdmin };
+        localStorage.setItem("uniday_last_session", JSON.stringify(offlineSession));
+
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "block";
-
-        const isAdmin = user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
         document.getElementById("admin-open-btn").style.display = isAdmin ? "inline-flex" : "none";
 
         const now = new Date();
-        document.getElementById("today-label").textContent =
-          `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
+        document.getElementById("today-label").textContent = `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
 
-        await loadUserDataFromCloud(user, true);
-        // تحديث رمز إشعارات الهاتف تلقائياً إذا سبق للطالب منحه الإذن
+        const hasOfflineEdits = localStorage.getItem(`uniday_dirty_${user.uid}`) === "1";
+        if (hasOfflineEdits && navigator.onLine) {
+          await saveData();
+        } else {
+          await loadUserDataFromCloud(user, true);
+        }
         await initPushNotifications(false);
       } else {
+        if (!navigator.onLine && offlineSession) {
+          return;
+        }
         currentUser = null;
         resetStateToEmpty();
         document.getElementById("admin-open-btn").style.display = "none";
@@ -1234,6 +1421,7 @@
       if (!statusEl || !btnEl || !pillEl) return;
 
       const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+
       if (perm === "granted" && currentFcmToken) {
         statusEl.innerHTML = "✅ <strong>إشعارات شريط الهاتف مفعّلة!</strong> ستصلك التنبيهات التلقائية فور اقتراب موعد أي واجب غير مكتمل.";
         btnEl.textContent = "🔄 تحديث ربط الإشعارات";
@@ -1266,6 +1454,9 @@
           return false;
         }
 
+        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        await navigator.serviceWorker.ready;
+
         const supported = await isSupported();
         if (!supported) {
           if (askPermission) {
@@ -1279,7 +1470,6 @@
         if (perm === "default" && askPermission) {
           perm = await Notification.requestPermission();
         }
-
         updatePushStatusUI();
 
         if (perm !== "granted") {
@@ -1288,9 +1478,6 @@
           }
           return false;
         }
-
-        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-        await navigator.serviceWorker.ready;
 
         if (!messagingInstance) {
           messagingInstance = getMessaging(app);
@@ -1329,6 +1516,9 @@
     }
 
     async function manualSync() {
+      if (!navigator.onLine) {
+        return showToast("📴 أنت بدون إنترنت حالياً — بياناتك محفوظة وستُزامن فور عودة الشبكة.");
+      }
       if (!currentUser) return;
       await loadUserDataFromCloud(currentUser, false);
       await initPushNotifications(false);
@@ -1336,9 +1526,18 @@
 
     async function logout() {
       if (confirm("هل تريد تسجيل الخروج من حسابك؟")) {
+        if (offlineSession?.uid) {
+          localStorage.removeItem(`uniday_cache_${offlineSession.uid}`);
+          localStorage.removeItem(`uniday_dirty_${offlineSession.uid}`);
+        }
+        localStorage.removeItem("uniday_last_session");
+        offlineSession = null;
         resetStateToEmpty();
         renderAll();
-        await signOut(auth);
+        try { await signOut(auth); } catch (e) {}
+        document.getElementById("admin-open-btn").style.display = "none";
+        document.getElementById("app-screen").style.display = "none";
+        document.getElementById("login-screen").style.display = "flex";
       }
     }
 
@@ -1348,13 +1547,22 @@
       const initialName = pendingRegisterName || user.displayName || user.email?.split("@")[0] || "";
 
       resetStateToEmpty(initialName);
-
       if (cached) {
         applyStateObject(cached);
       }
       renderAll();
 
+      if (!navigator.onLine) {
+        setSyncStatus("📴 وضع أوفلاين (محفوظ)", "#93c5fd");
+        const todayStr = new Date().toISOString().split("T")[0];
+        document.getElementById("task-date").value = todayStr;
+        document.getElementById("ex-date").value = examStartDate || todayStr;
+        checkAllReminders();
+        return;
+      }
+
       setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
+
       try {
         const userRef = doc(db, "users", user.uid);
         const snap = await getDoc(userRef);
@@ -1365,6 +1573,7 @@
           localStorage.setItem(cacheKey, JSON.stringify(cloudData));
           renderAll();
           setSyncStatus("☁️ متزامن");
+
           if (!cloudData.email && user.email) {
             await setDoc(userRef, { email: user.email }, { merge: true });
           }
@@ -1376,8 +1585,8 @@
         }
       } catch (e) {
         console.error("Firestore load error:", e);
-        setSyncStatus("⚠️ وضع محلي (اضغط للمحاولة)", "#fca5a5");
-        if (allowAutoRetry) {
+        setSyncStatus("📴 وضع أوفلاين (محفوظ)", "#93c5fd");
+        if (allowAutoRetry && navigator.onLine) {
           setTimeout(() => {
             if (currentUser && currentUser.uid === user.uid) {
               loadUserDataFromCloud(currentUser, false);
@@ -1410,13 +1619,15 @@
 
     async function saveData() {
       renderAll();
-      if (!currentUser) return;
+      const activeUid = currentUser?.uid || offlineSession?.uid;
+      const activeEmail = currentUser?.email || offlineSession?.email || "";
+      if (!activeUid) return;
 
       const nowIso = new Date().toISOString();
       if (!userCreatedAt) userCreatedAt = nowIso;
 
       const payload = {
-        email: currentUser.email || "",
+        email: activeEmail,
         createdAt: userCreatedAt,
         profile,
         widgets,
@@ -1433,15 +1644,23 @@
         payload.fcmToken = currentFcmToken;
       }
 
-      localStorage.setItem(`uniday_cache_${currentUser.uid}`, JSON.stringify(payload));
-      setSyncStatus("⏳ يحفظ...", "#fcd34d");
+      localStorage.setItem(`uniday_cache_${activeUid}`, JSON.stringify(payload));
 
+      if (!navigator.onLine || !currentUser) {
+        localStorage.setItem(`uniday_dirty_${activeUid}`, "1");
+        setSyncStatus("📴 محفوظ محلياً (أوفلاين)", "#93c5fd");
+        return;
+      }
+
+      setSyncStatus("⏳ يحفظ...", "#fcd34d");
       try {
         await setDoc(doc(db, "users", currentUser.uid), payload, { merge: true });
+        localStorage.removeItem(`uniday_dirty_${activeUid}`);
         setSyncStatus("☁️ متزامن");
       } catch (e) {
         console.error("Firestore save error:", e);
-        setSyncStatus("⚠️ خطأ مزامنة (اضغط للمحاولة)", "#fca5a5");
+        localStorage.setItem(`uniday_dirty_${activeUid}`, "1");
+        setSyncStatus("📴 محفوظ محلياً", "#93c5fd");
       }
     }
 
@@ -1470,14 +1689,12 @@
     async function loadAdminUsers() {
       const listEl = document.getElementById("admin-users-list");
       listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">⏳ جاري جلب قائمة المسجلين...</p>`;
-
       try {
         const snap = await getDocs(collection(db, "users"));
         const users = [];
         snap.forEach(docSnap => {
           users.push({ uid: docSnap.id, ...docSnap.data() });
         });
-
         users.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
         allAdminUsers = users;
 
@@ -1486,13 +1703,14 @@
 
         document.getElementById("admin-total-users").textContent = users.length;
         document.getElementById("admin-active-today").textContent = activeToday;
+
         renderAdminUsersList(users);
       } catch (err) {
         console.error("Admin load error:", err);
         document.getElementById("admin-total-users").textContent = "!";
         listEl.innerHTML = `
           <div class="alert-banner" style="display:block;">
-            ⚠️ تعذر قراءة قائمة المسجلين بسبب قواعد Firestore.
+            ⚠️ تعذر قراءة قائمة المسجلين بسبب قواعد Firestore أو انقطاع الشبكة.
           </div>
         `;
       }
@@ -1516,7 +1734,6 @@
         listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">لا يوجد مسجلون مطابقون للبحث.</p>`;
         return;
       }
-
       listEl.innerHTML = users.map((u, idx) => {
         const name = u.profile?.name || "طالب بدون اسم";
         const email = u.email || "بريد غير مسجل";
@@ -1525,7 +1742,6 @@
         const tasksCount = Array.isArray(u.tasks) ? u.tasks.length : 0;
         const lastDate = u.updatedAt ? u.updatedAt.split("T")[0] : "---";
         const pushTag = u.fcmToken ? " • 🔔" : "";
-
         return `
           <div class="user-admin-card">
             <div class="user-admin-top">
@@ -1641,7 +1857,6 @@
       const grid = document.getElementById("extra-widgets-grid");
       const mCard = document.getElementById("widget-card-moyenne");
       const eCard = document.getElementById("widget-card-exams");
-
       mCard.style.display = widgets.moyenne ? "flex" : "none";
       eCard.style.display = widgets.exams ? "flex" : "none";
       grid.style.display = (widgets.moyenne || widgets.exams) ? "grid" : "none";
@@ -1650,8 +1865,7 @@
 
     function renderCounts() {
       const today = new Date().getDay();
-      document.getElementById("daily-count").textContent =
-        schedule.filter(c => Number(c.day) === today).length;
+      document.getElementById("daily-count").textContent = schedule.filter(c => Number(c.day) === today).length;
       document.getElementById("weekly-count").textContent = schedule.length;
       document.getElementById("notes-count").textContent = notes.length;
     }
@@ -1793,13 +2007,13 @@
         html += `<tr><td class="day-col">${d.ar}<br><span style="font-size:0.7rem;color:#94a3b8;">${d.en}</span></td>`;
         timeSlots.forEach((slot, sIdx) => {
           const item = schedule.find(c =>
-            Number(c.day) === d.idx && (c.slotIdx === sIdx || c.slot === slot.start || c.time === slot.start)
+            Number(c.day) === d.idx &&
+            (c.slotIdx === sIdx || c.slot === slot.start || c.time === slot.start)
           );
           if (item) {
             const col = getCellColors(item.type, item.subject);
             html += `
-              <td class="slot-cell filled" style="background:${col.bg}; border-color:${col.border};"
-                  onclick="openCellEditor(${d.idx}, ${sIdx})">
+              <td class="slot-cell filled" style="background:${col.bg}; border-color:${col.border};" onclick="openCellEditor(${d.idx}, ${sIdx})">
                 <div class="slot-subj">${item.subject}</div>
                 <div class="slot-type">${item.type} • ${item.time}</div>
                 <div class="slot-room">📍 ${item.room}</div>
@@ -1813,6 +2027,7 @@
         });
         html += `</tr>`;
       });
+
       html += `</tbody>`;
       table.innerHTML = html;
     }
@@ -1849,7 +2064,8 @@
       editingSlotIdx = sIdx;
       const slotStart = timeSlots[sIdx].start;
       const existing = schedule.find(c =>
-        Number(c.day) === dayIdx && (c.slotIdx === sIdx || c.slot === slotStart || c.time === slotStart)
+        Number(c.day) === dayIdx &&
+        (c.slotIdx === sIdx || c.slot === slotStart || c.time === slotStart)
       );
 
       document.getElementById("editor-title").textContent = `${DAYS[dayIdx]} (${timeSlots[sIdx].start} - ${timeSlots[sIdx].end})`;
@@ -1858,7 +2074,6 @@
       document.getElementById("ed-time").value = existing ? existing.time : slotStart;
       document.getElementById("ed-room").value = existing ? existing.room : "";
       document.getElementById("ed-delete-btn").style.display = existing ? "inline-block" : "none";
-
       document.getElementById("cell-editor-overlay").style.display = "flex";
       pushOverlayHistory("cell-editor-overlay");
     }
@@ -1872,7 +2087,9 @@
 
       if (!subject) return showToast("⚠️ اكتب اسم المادة أولاً!");
 
-      schedule = schedule.filter(c => !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart)));
+      schedule = schedule.filter(c =>
+        !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart))
+      );
       schedule.push({ id: Date.now(), day: editingDay, slotIdx: editingSlotIdx, slot: slotStart, subject, type, time, room });
       saveData();
       closePopup("cell-editor-overlay");
@@ -1880,7 +2097,9 @@
 
     function deleteCellEdit() {
       const slotStart = timeSlots[editingSlotIdx].start;
-      schedule = schedule.filter(c => !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart)));
+      schedule = schedule.filter(c =>
+        !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart))
+      );
       saveData();
       closePopup("cell-editor-overlay");
     }
@@ -1897,13 +2116,7 @@
       const title = document.getElementById("note-title").value.trim();
       const body = document.getElementById("note-body").value.trim();
       if (!title && !body) return showToast("⚠️ اكتب عنواناً أو ملاحظة أولاً!");
-
-      notes.unshift({
-        id: Date.now(),
-        title: title || "ملاحظة بدون عنوان",
-        body,
-        date: new Date().toLocaleDateString('ar-DZ')
-      });
+      notes.unshift({ id: Date.now(), title: title || "ملاحظة بدون عنوان", body, date: new Date().toLocaleDateString('ar-DZ') });
       document.getElementById("note-title").value = "";
       document.getElementById("note-body").value = "";
       saveData();
@@ -1941,15 +2154,12 @@
       const coef = parseFloat(document.getElementById("gr-coef").value);
       const tdRaw = document.getElementById("gr-td").value.trim();
       const exam = parseFloat(document.getElementById("gr-exam").value);
-
       if (!name || isNaN(coef) || coef <= 0 || isNaN(exam)) {
         return showToast("⚠️ أدخل اسم المادة، المعامل، ونقطة الامتحان!");
       }
-
       const hasTd = tdRaw !== "" && !isNaN(parseFloat(tdRaw));
       const td = hasTd ? parseFloat(tdRaw) : null;
       const avg = hasTd ? (td * 0.4 + exam * 0.6) : exam;
-
       grades.push({ id: Date.now(), name, coef, td, exam, avg });
       document.getElementById("gr-name").value = "";
       document.getElementById("gr-td").value = "";
@@ -1969,21 +2179,20 @@
       banner.className = "moyenne-banner";
       document.getElementById("moyenne-status").style.display = "none";
       document.getElementById("moyenne-total").textContent = "--";
-      document.getElementById("moyenne-coef-sum").textContent =
-        grades.length > 0 ? `عدد المواد: ${grades.length} — اضغط على «حساب المعدل الآن»` : "أضف موادك ثم اضغط على «حساب المعدل»";
+      document.getElementById("moyenne-coef-sum").textContent = grades.length > 0
+        ? `عدد المواد: ${grades.length} — اضغط على «حساب المعدل الآن»`
+        : "أضف موادك ثم اضغط على «حساب المعدل»";
       document.getElementById("moyenne-remark").textContent = "";
     }
 
     function calculateMoyenne() {
       if (grades.length === 0) return showToast("⚠️ أضف مادة واحدة على الأقل أولاً!");
-
       let totalWeighted = 0;
       let totalCoef = 0;
       grades.forEach(g => {
         totalWeighted += g.avg * g.coef;
         totalCoef += g.coef;
       });
-
       const val = totalWeighted / totalCoef;
       const formatted = val.toFixed(2);
       lastMoyenne = formatted;
@@ -2030,7 +2239,6 @@
         list.innerHTML = `<p style="color:var(--muted); text-align:center; margin-top:10px;">أضف موادك ثم اضغط على زر «حساب المعدل الآن».</p>`;
         return;
       }
-
       list.innerHTML = grades.map(g => `
         <div class="class-row" style="border-right: 4px solid ${g.avg >= 10 ? '#10b981' : '#ef4444'};">
           <div>
@@ -2051,7 +2259,6 @@
     function saveExamDate() {
       const date = document.getElementById("ex-date").value;
       if (!date) return showToast("⚠️ حدد تاريخ بداية الامتحانات!");
-
       examStartDate = date;
       saveData();
       checkAllReminders();
@@ -2156,7 +2363,6 @@
       const title = document.getElementById("task-title").value.trim();
       const date = document.getElementById("task-date").value;
       if (!title || !date) return showToast("⚠️ أدخل اسم الواجب وتاريخ التسليم!");
-
       tasks.push({ id: Date.now(), title, date, done: false });
       document.getElementById("task-title").value = "";
       document.getElementById("task-form-box").style.display = "none";
@@ -2179,7 +2385,7 @@
     }
 
     function isUrgent(dateStr) {
-      return getDaysLeft(dateStr) <= 1;
+      return getDaysLeft(dateStr) <= 2;
     }
 
     function renderTasks() {
@@ -2220,7 +2426,7 @@
       const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
       urgentTasks.forEach(t => {
         const dLeft = getDaysLeft(t.date);
-        const when = dLeft < 0 ? "متأخر!" : (dLeft === 0 ? "التسليم اليوم!" : "التسليم غداً!");
+        const when = dLeft < 0 ? "متأخر!" : (dLeft === 0 ? "التسليم اليوم!" : (dLeft === 1 ? "التسليم غداً!" : "التسليم بعد غد!"));
         list.push({
           type: "urgent",
           title: `⚠️ واجب: ${t.title}`,
@@ -2249,7 +2455,6 @@
           body: `لديك ${todayCount} حصص مبرمجة اليوم.`
         });
       }
-
       return list;
     }
 
@@ -2269,7 +2474,6 @@
       updatePushStatusUI();
       const items = buildActiveNotifications();
       const container = document.getElementById("notif-modal-list");
-
       if (items.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:14px 8px; color:var(--muted); font-size:0.84rem; line-height:1.6;">
@@ -2284,7 +2488,6 @@
           </div>
         `).join("");
       }
-
       document.getElementById("notif-overlay").style.display = "flex";
       pushOverlayHistory("notif-overlay");
     }
@@ -2293,7 +2496,6 @@
       updateNotificationBadge();
       const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
       const banner = document.getElementById("urgent-banner");
-
       if (urgentTasks.length > 0) {
         const names = urgentTasks.map(t => t.title).join("، ");
         banner.style.display = "block";
