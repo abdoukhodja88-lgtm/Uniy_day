@@ -1,0 +1,20 @@
+{
+  "name": "UniDay - يوني داي",
+  "short_name": "UniDay",
+  "description": "فضاء الطالب الجامعي لحفظ التوقيت والواجبات والمعدل",
+  "start_url": "/Uniy_day/",
+  "scope": "/Uniy_day/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2997/2997322.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
