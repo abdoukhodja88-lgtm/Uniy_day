@@ -543,7 +543,7 @@
   <!-- إشعار علوي سريع داخل التطبيق -->
   <div id="inapp-toast" class="inapp-toast"></div>
 
-  <!-- 0. شاشة تثبيت وتنزيل التطبيق (زوز أزرار مباشرة) -->
+  <!-- 0. شاشة تنزيل وتثبيت التطبيق (زوز أزرار مباشرة) -->
   <div id="qr-download-screen">
     <div class="dl-card">
       <div class="dl-app-icon">🎓</div>
@@ -566,7 +566,7 @@
         </button>
       </div>
 
-      <!-- يظهر فقط لمستخدمي آيفون أو إنستغرام -->
+      <!-- يظهر فقط عند الحاجة لتوجيه المستخدم -->
       <div id="dl-compact-bar" class="dl-compact-bar"></div>
 
       <button class="dl-web-link" onclick="closeDownloadScreen()">
@@ -1072,7 +1072,6 @@
         return;
       }
 
-      // إذا ضغط الطالب بسرعة قبل ما يجهز المتصفح بثانية، ننتظرو يجهز ونطلقو التثبيت تلقائياً
       const btn = document.getElementById("btn-instant-install");
       const mainText = btn.querySelector(".dl-btn-main-text");
       mainText.textContent = "⏳ جاري فتح نافذة التثبيت...";
@@ -1082,13 +1081,12 @@
         if (!waitingForPrompt) return;
         waitingForPrompt = false;
         mainText.textContent = "⚡ تثبيت التطبيق مباشرة";
-        const t = document.getElementById("inapp-toast");
-        if (t) {
-          t.textContent = "✅ التطبيق مثبّت مسبقاً على هاتفك — اضغط «الدخول إلى التطبيق»";
-          t.classList.add("show");
-          setTimeout(() => t.classList.remove("show"), 3500);
+        const bar = document.getElementById("dl-compact-bar");
+        if (bar) {
+          bar.style.display = "block";
+          bar.innerHTML = `📲 إذا لم تفتح النافذة تلقائياً: اضغط على <strong>(⋮)</strong> في أعلى المتصفح واختر <strong>«تثبيت التطبيق»</strong> (أو <strong>Installer l'application</strong>).`;
         }
-      }, 2200);
+      }, 2000);
     }
 
     async function handleApkDownload() {
@@ -1111,7 +1109,6 @@
         }
       } catch (e) {}
 
-      // إذا لم يُرفع ملف APK بعد في GitHub، نُشغّل التثبيت المباشر بدل إظهار فشل التنزيل
       mainText.textContent = "⬇️ تنزيل ملف APK للأندرويد";
       handleInstantInstall();
     }
@@ -1127,6 +1124,8 @@
         waitingForPrompt = false;
         const btn = document.getElementById("btn-instant-install");
         if (btn) btn.querySelector(".dl-btn-main-text").textContent = "⚡ تثبيت التطبيق مباشرة";
+        const bar = document.getElementById("dl-compact-bar");
+        if (bar) bar.style.display = "none";
         handleInstantInstall();
       }
     });
