@@ -24,6 +24,18 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 24px; }
 
+    /* إشعار علوي سريع داخل التطبيق (Toast) */
+    .inapp-toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120%);
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #60a5fa; color: #f8fafc;
+      padding: 11px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999;
+      width: 92%; max-width: 440px; text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .inapp-toast.show { transform: translateX(-50%) translateY(0); }
+
     /* شاشة تسجيل الدخول وإنشاء الحساب */
     #login-screen {
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -45,9 +57,7 @@
       background: transparent; border: none; color: var(--muted); padding: 9px;
       border-radius: 9px; font-weight: bold; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
     }
-    .auth-tab.active {
-      background: var(--primary); color: #ffffff;
-    }
+    .auth-tab.active { background: var(--primary); color: #ffffff; }
 
     .auth-fields { display: flex; flex-direction: column; gap: 11px; text-align: right; }
     .safe-note {
@@ -79,20 +89,31 @@
     /* الواجهة الرئيسية */
     #app-screen { display: none; padding: 16px; max-width: 520px; margin: 0 auto; }
     header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;
     }
-    .header-title-row { display: flex; align-items: center; gap: 8px; }
-    header h2 { font-size: 1.35rem; color: #f8fafc; }
+    .header-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    header h2 { font-size: 1.3rem; color: #f8fafc; }
     .sync-pill {
-      font-size: 0.72rem; padding: 3px 9px; border-radius: 12px; cursor: pointer;
+      font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; cursor: pointer;
       background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
       user-select: none; transition: 0.15s;
     }
     .sync-pill:active { transform: scale(0.94); }
-    .date-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .date-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .admin-btn {
+      display: none; align-items: center; gap: 4px;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b4b;
+      border: 1px solid #fde68a; padding: 6px 10px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .admin-btn:active { transform: scale(0.95); }
+
     .logout-btn {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;
+      padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; cursor: pointer;
     }
 
     /* شريط البروفيل الشخصي */
@@ -119,10 +140,6 @@
       border: 1px solid var(--border);
     }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 16px; transition: 0.2s;
-    }
     .clickable { cursor: pointer; }
     .clickable:active { transform: scale(0.96); }
 
@@ -171,9 +188,17 @@
     }
     .tasks-header-btns { display: flex; align-items: center; gap: 6px; }
     .notif-icon-btn {
+      position: relative;
       background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.5);
-      width: 34px; height: 34px; border-radius: 10px; font-size: 0.95rem;
+      width: 36px; height: 36px; border-radius: 10px; font-size: 1rem;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .notif-badge {
+      position: absolute; top: -5px; right: -5px;
+      background: var(--danger); color: #ffffff; font-size: 0.65rem; font-weight: 800;
+      min-width: 17px; height: 17px; border-radius: 99px; padding: 0 4px;
+      display: none; align-items: center; justify-content: center;
+      border: 1.5px solid #1e1b4b;
     }
     .toggle-task-form-btn {
       background: #6366f1; color: #ffffff; border: 1px solid #a5b4fc;
@@ -373,6 +398,38 @@
     }
     .calc-btn:active { transform: scale(0.98); }
 
+    /* ===== لوحة تحكم الأدمن ===== */
+    .admin-stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+    }
+    .admin-stat-box {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid #3b82f6; border-radius: 16px; padding: 16px 12px; text-align: center;
+    }
+    .admin-stat-box.gold { border-color: #f59e0b; }
+    .admin-stat-num { font-size: 2rem; font-weight: 800; color: #ffffff; line-height: 1.1; }
+    .admin-stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
+    .user-admin-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 9px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .user-admin-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .user-admin-name { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
+    .user-admin-badge {
+      font-size: 0.7rem; padding: 2px 8px; border-radius: 8px;
+      background: rgba(59, 130, 246, 0.18); color: #93c5fd;
+    }
+    .user-admin-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+
+    /* مركز التنبيهات داخل التطبيق */
+    .notif-card-item {
+      background: #0f172a; border: 1px solid var(--border); border-right: 4px solid var(--warning);
+      border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
+    }
+    .notif-card-item.urgent { border-right-color: var(--danger); }
+    .notif-card-item.info { border-right-color: var(--primary); }
+
     /* توقيع المطور </> Developed by A.K */
     .ak-footer {
       margin-top: 22px; text-align: center;
@@ -389,12 +446,13 @@
 
     /* النوافذ المنبثقة */
     .popup-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       z-index: 200; justify-content: center; align-items: center; padding: 16px;
     }
     .popup-box {
       background: var(--card); border: 1px solid var(--primary); border-radius: 18px;
-      padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
+      padding: 18px; width: 100%; max-width: 390px; max-height: 85vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
     }
     .widget-option {
       display: flex; justify-content: space-between; align-items: center;
@@ -403,6 +461,9 @@
   </style>
 </head>
 <body>
+
+  <!-- إشعار علوي سريع داخل التطبيق -->
+  <div id="inapp-toast" class="inapp-toast"></div>
 
   <!-- 1. شاشة تسجيل الدخول أو إنشاء حساب خاص بالتطبيق -->
   <div id="login-screen">
@@ -458,7 +519,10 @@
         </div>
         <div class="date-sub" id="today-label"></div>
       </div>
-      <button class="logout-btn" onclick="logout()">خروج</button>
+      <div class="header-actions">
+        <button id="admin-open-btn" class="admin-btn" onclick="openAdminModal()">🛡️ الإدارة</button>
+        <button class="logout-btn" onclick="logout()">خروج</button>
+      </div>
     </header>
 
     <!-- البروفيل الشخصي -->
@@ -495,7 +559,10 @@
           <span class="tasks-count-pill" id="tasks-pending-badge">0 متبقية</span>
         </div>
         <div class="tasks-header-btns">
-          <button class="notif-icon-btn" title="تفعيل الإشعارات" onclick="enableNotifications()">🔔</button>
+          <button class="notif-icon-btn" title="مركز التنبيهات" onclick="openNotifModal()">
+            🔔
+            <span id="notif-badge" class="notif-badge">0</span>
+          </button>
           <button class="toggle-task-form-btn" id="toggle-task-btn" onclick="toggleTaskForm()">+ واجب</button>
         </div>
       </div>
@@ -562,6 +629,18 @@
     <!-- التوقيع الشخصي </> Developed by A.K -->
     <div class="ak-footer">
       <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+    </div>
+  </div>
+
+  <!-- نافذة مركز التنبيهات والإشعارات -->
+  <div id="notif-overlay" class="popup-overlay">
+    <div class="popup-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:#fcd34d;">🔔 مركز التنبيهات</h3>
+        <span style="font-size:0.74rem; color:#6ee7b7; background:rgba(16,185,129,0.15); padding:3px 8px; border-radius:8px;">مفعّل تلقائياً</span>
+      </div>
+      <div id="notif-modal-list"></div>
+      <button class="btn btn-outline" onclick="closePopup('notif-overlay')">إغلاق</button>
     </div>
   </div>
 
@@ -789,6 +868,34 @@
     </div>
   </div>
 
+  <!-- 8. شاشة كاملة: لوحة تحكم الأدمن (خاصة بحساب المطور فقط) -->
+  <div id="admin-modal" class="fullscreen-modal">
+    <div class="modal-header">
+      <h2>🛡️ لوحة تحكم UniDay</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="loadAdminUsers()">تحديث 🔄</button>
+        <button class="btn btn-outline" onclick="closeModal('admin-modal')">رجوع</button>
+      </div>
+    </div>
+
+    <div class="admin-stats-grid">
+      <div class="admin-stat-box gold">
+        <div class="admin-stat-num" id="admin-total-users">...</div>
+        <div class="admin-stat-label">👥 إجمالي المسجلين</div>
+      </div>
+      <div class="admin-stat-box">
+        <div class="admin-stat-num" id="admin-active-today">...</div>
+        <div class="admin-stat-label">⚡ نشطون اليوم</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <input type="text" id="admin-search-input" placeholder="🔍 ابحث بالاسم، الإيميل، أو الجامعة..." oninput="filterAdminUsers()">
+    </div>
+
+    <div id="admin-users-list"></div>
+  </div>
+
   <!-- Firebase SDK (Email/Password Auth + Cloud Firestore with Long Polling) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -805,7 +912,9 @@
       initializeFirestore,
       doc,
       getDoc,
-      setDoc
+      setDoc,
+      collection,
+      getDocs
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -816,6 +925,8 @@
       messagingSenderId: "559255914429",
       appId: "1:559255914429:web:c5d5f57760a5b85c5c74d4"
     };
+
+    const ADMIN_EMAIL = "abdoukhodja88@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -844,6 +955,7 @@
     let authMode = "login";
     let pendingRegisterName = "";
     let currentUser = null;
+    let userCreatedAt = "";
     let profile = { name: "", uni: "", avatar: "" };
     let widgets = { moyenne: false, exams: false };
     let timeSlots = [...DEFAULT_SLOTS];
@@ -853,11 +965,93 @@
     let grades = [];
     let lastMoyenne = "";
     let examStartDate = "";
+    let allAdminUsers = [];
 
     let tempAvatarData = "";
     let editingDay = 0;
     let editingSlotIdx = 0;
     let editingHeaderSlotIdx = 0;
+
+    // ===== نظام التحكم بزر الرجوع في الهاتف (History API) =====
+    let ignoreNextPop = false;
+    const POPUP_IDS = [
+      "cell-editor-overlay",
+      "slot-editor-overlay",
+      "profile-overlay",
+      "widgets-overlay",
+      "notif-overlay"
+    ];
+    const MODAL_IDS = [
+      "admin-modal",
+      "daily-modal",
+      "weekly-modal",
+      "notes-modal",
+      "moyenne-modal",
+      "exams-modal"
+    ];
+
+    try {
+      history.replaceState({ base: true }, "");
+    } catch (e) {}
+
+    window.addEventListener("popstate", () => {
+      if (ignoreNextPop) {
+        ignoreNextPop = false;
+        return;
+      }
+      // إغلاق النوافذ المنبثقة أولاً إن وجدت
+      for (const pid of POPUP_IDS) {
+        const el = document.getElementById(pid);
+        if (el && el.style.display === "flex") {
+          el.style.display = "none";
+          return;
+        }
+      }
+      // ثم إغلاق الشاشات الكاملة المفتوحة
+      for (const mid of MODAL_IDS) {
+        const el = document.getElementById(mid);
+        if (el && el.style.display === "block") {
+          el.style.display = "none";
+          return;
+        }
+      }
+    });
+
+    function pushOverlayHistory(id) {
+      try {
+        history.pushState({ overlay: id }, "");
+      } catch (e) {}
+    }
+
+    function closePopup(id) {
+      const el = document.getElementById(id);
+      if (!el || el.style.display === "none") return;
+      el.style.display = "none";
+      if (history.state && history.state.overlay === id) {
+        ignoreNextPop = true;
+        history.back();
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el || el.style.display === "none") return;
+      el.style.display = "none";
+      if (history.state && history.state.overlay === id) {
+        ignoreNextPop = true;
+        history.back();
+      }
+    }
+
+    // إشعار سريع داخل التطبيق
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("inapp-toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+    }
 
     function setSyncStatus(text, color = "#6ee7b7") {
       const el = document.getElementById("sync-status");
@@ -952,7 +1146,7 @@
       }
       try {
         await sendPasswordResetEmail(auth, email);
-        showAuthMsg("✅ تم إرسال رابط تعيين كلمة سر جديدة إلى بريدك الإلكتروني (تفقد البريد الوارد أو الرسائل غير المرغوب فيها Spam).", true);
+        showAuthMsg("✅ تم إرسال رابط تعيين كلمة سر جديدة إلى بريدك الإلكتروني.", true);
       } catch (err) {
         showAuthMsg(translateFirebaseError(err.code));
       }
@@ -964,6 +1158,11 @@
         currentUser = user;
         document.getElementById("login-screen").style.display = "none";
         document.getElementById("app-screen").style.display = "block";
+
+        // إظهار زر الإدارة لحساب المطور فقط
+        const isAdmin = user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        document.getElementById("admin-open-btn").style.display = isAdmin ? "inline-flex" : "none";
+
         const now = new Date();
         document.getElementById("today-label").textContent =
           `${DAYS[now.getDay()]} - ${now.toLocaleDateString('ar-DZ')}`;
@@ -971,6 +1170,7 @@
         await loadUserDataFromCloud(user, true);
       } else {
         currentUser = null;
+        document.getElementById("admin-open-btn").style.display = "none";
         document.getElementById("app-screen").style.display = "none";
         document.getElementById("login-screen").style.display = "flex";
         btn.disabled = false;
@@ -1017,7 +1217,12 @@
           localStorage.setItem(cacheKey, JSON.stringify(cloudData));
           renderAll();
           setSyncStatus("☁️ متزامن");
+          // حفظ الإيميل إذا كان غير مسجل سابقاً
+          if (!cloudData.email && user.email) {
+            await setDoc(userRef, { email: user.email }, { merge: true });
+          }
         } else {
+          userCreatedAt = new Date().toISOString();
           profile = {
             name: initialName,
             uni: "",
@@ -1043,6 +1248,7 @@
     }
 
     function applyStateObject(data) {
+      userCreatedAt = data.createdAt || data.updatedAt || "";
       profile = data.profile || { name: currentUser?.displayName || "", uni: "", avatar: "" };
       widgets = data.widgets || { moyenne: false, exams: false };
       timeSlots = (data.timeSlots && data.timeSlots.length) ? data.timeSlots : [...DEFAULT_SLOTS];
@@ -1058,7 +1264,12 @@
       renderAll();
       if (!currentUser) return;
 
+      const nowIso = new Date().toISOString();
+      if (!userCreatedAt) userCreatedAt = nowIso;
+
       const payload = {
+        email: currentUser.email || "",
+        createdAt: userCreatedAt,
         profile,
         widgets,
         timeSlots,
@@ -1068,7 +1279,7 @@
         grades,
         lastMoyenne,
         examStartDate,
-        updatedAt: new Date().toISOString()
+        updatedAt: nowIso
       };
 
       localStorage.setItem(`uniday_cache_${currentUser.uid}`, JSON.stringify(payload));
@@ -1093,6 +1304,87 @@
       renderNotes();
       renderGradesList();
       renderExams();
+      updateNotificationBadge();
+    }
+
+    // ===== لوحة تحكم الأدمن =====
+    async function openAdminModal() {
+      if (!currentUser || currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return;
+      document.getElementById("admin-modal").style.display = "block";
+      pushOverlayHistory("admin-modal");
+      await loadAdminUsers();
+    }
+
+    async function loadAdminUsers() {
+      const listEl = document.getElementById("admin-users-list");
+      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px;">⏳ جاري جلب قائمة المسجلين...</p>`;
+
+      try {
+        const snap = await getDocs(collection(db, "users"));
+        const users = [];
+        snap.forEach(docSnap => {
+          users.push({ uid: docSnap.id, ...docSnap.data() });
+        });
+
+        users.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+        allAdminUsers = users;
+
+        const todayPrefix = new Date().toISOString().split("T")[0];
+        const activeToday = users.filter(u => (u.updatedAt || "").startsWith(todayPrefix)).length;
+
+        document.getElementById("admin-total-users").textContent = users.length;
+        document.getElementById("admin-active-today").textContent = activeToday;
+        renderAdminUsersList(users);
+      } catch (err) {
+        console.error("Admin load error:", err);
+        document.getElementById("admin-total-users").textContent = "!";
+        listEl.innerHTML = `
+          <div class="alert-banner" style="display:block;">
+            ⚠️ تعذر قراءة قائمة المسجلين بسبب قواعد Firestore.<br>
+            ادخل في Firebase إلى <strong>Firestore Database ← Rules</strong> وتأكد من السماح لحسابك بالقراءة.
+          </div>
+        `;
+      }
+    }
+
+    function filterAdminUsers() {
+      const q = document.getElementById("admin-search-input").value.trim().toLowerCase();
+      if (!q) return renderAdminUsersList(allAdminUsers);
+      const filtered = allAdminUsers.filter(u => {
+        const name = (u.profile?.name || "").toLowerCase();
+        const email = (u.email || "").toLowerCase();
+        const uni = (u.profile?.uni || "").toLowerCase();
+        return name.includes(q) || email.includes(q) || uni.includes(q);
+      });
+      renderAdminUsersList(filtered);
+    }
+
+    function renderAdminUsersList(users) {
+      const listEl = document.getElementById("admin-users-list");
+      if (users.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">لا يوجد مسجلون مطابقون للبحث.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = users.map((u, idx) => {
+        const name = u.profile?.name || "طالب بدون اسم";
+        const email = u.email || "بريد غير مسجل";
+        const uni = u.profile?.uni || "الجامعة غير محددة";
+        const classesCount = Array.isArray(u.schedule) ? u.schedule.length : 0;
+        const tasksCount = Array.isArray(u.tasks) ? u.tasks.length : 0;
+        const lastDate = u.updatedAt ? u.updatedAt.split("T")[0] : "---";
+
+        return `
+          <div class="user-admin-card">
+            <div class="user-admin-top">
+              <div class="user-admin-name">#${idx + 1} • ${name}</div>
+              <span class="user-admin-badge">${classesCount} حصص • ${tasksCount} واجبات</span>
+            </div>
+            <div class="user-admin-meta" dir="ltr" style="text-align:right;">📧 ${email}</div>
+            <div class="user-admin-meta">🎓 ${uni} &nbsp;|&nbsp; 🕒 آخر نشاط: ${lastDate}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     // ===== البروفيل الشخصي =====
@@ -1126,6 +1418,7 @@
       document.getElementById("prof-img-input").value = "";
       updateModalAvatarPreview();
       document.getElementById("profile-overlay").style.display = "flex";
+      pushOverlayHistory("profile-overlay");
     }
 
     function handleProfileImage(event) {
@@ -1166,12 +1459,14 @@
       };
       saveData();
       closePopup("profile-overlay");
+      showToast("✅ تم حفظ معلومات الملف الشخصي");
     }
 
     // ===== نظام البطاقات الاختيارية (+) =====
     function openWidgetsModal() {
       updateWidgetButtons();
       document.getElementById("widgets-overlay").style.display = "flex";
+      pushOverlayHistory("widgets-overlay");
     }
 
     function updateWidgetButtons() {
@@ -1199,10 +1494,6 @@
       eCard.style.display = widgets.exams ? "flex" : "none";
       grid.style.display = (widgets.moyenne || widgets.exams) ? "grid" : "none";
       document.getElementById("moyenne-preview").textContent = lastMoyenne || "--";
-    }
-
-    function closePopup(id) {
-      document.getElementById(id).style.display = "none";
     }
 
     function renderCounts() {
@@ -1309,32 +1600,33 @@
         }).join("");
       }
       document.getElementById("daily-modal").style.display = "block";
+      pushOverlayHistory("daily-modal");
     }
 
     // 3. شاشة التوقيت الأسبوعي
     function openWeeklyModal() {
       document.getElementById("weekly-modal").style.display = "block";
+      pushOverlayHistory("weekly-modal");
       renderTimetableGrid();
     }
 
     function openNotesModal() {
       document.getElementById("notes-modal").style.display = "block";
+      pushOverlayHistory("notes-modal");
       renderNotes();
     }
 
     function openMoyenneModal() {
       document.getElementById("moyenne-modal").style.display = "block";
+      pushOverlayHistory("moyenne-modal");
       renderGradesList();
     }
 
     function openExamsModal() {
       document.getElementById("exams-modal").style.display = "block";
+      pushOverlayHistory("exams-modal");
       if (examStartDate) document.getElementById("ex-date").value = examStartDate;
       renderExams();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = "none";
     }
 
     function renderTimetableGrid() {
@@ -1378,12 +1670,13 @@
       document.getElementById("slot-start-input").value = timeSlots[sIdx].start;
       document.getElementById("slot-end-input").value = timeSlots[sIdx].end;
       document.getElementById("slot-editor-overlay").style.display = "flex";
+      pushOverlayHistory("slot-editor-overlay");
     }
 
     function saveSlotTimeEdit() {
       const newStart = document.getElementById("slot-start-input").value;
       const newEnd = document.getElementById("slot-end-input").value;
-      if (!newStart || !newEnd) return alert("حدد وقت البداية والنهاية!");
+      if (!newStart || !newEnd) return showToast("⚠️ حدد وقت البداية والنهاية!");
 
       const oldStart = timeSlots[editingHeaderSlotIdx].start;
       timeSlots[editingHeaderSlotIdx] = { start: newStart, end: newEnd };
@@ -1415,6 +1708,7 @@
       document.getElementById("ed-delete-btn").style.display = existing ? "inline-block" : "none";
 
       document.getElementById("cell-editor-overlay").style.display = "flex";
+      pushOverlayHistory("cell-editor-overlay");
     }
 
     function saveCellEdit() {
@@ -1424,7 +1718,7 @@
       const time = document.getElementById("ed-time").value || slotStart;
       const room = document.getElementById("ed-room").value.trim() || "غير محددة";
 
-      if (!subject) return alert("اكتب اسم المادة أولاً!");
+      if (!subject) return showToast("⚠️ اكتب اسم المادة أولاً!");
 
       schedule = schedule.filter(c => !(Number(c.day) === editingDay && (c.slotIdx === editingSlotIdx || c.slot === slotStart || c.time === slotStart)));
       schedule.push({ id: Date.now(), day: editingDay, slotIdx: editingSlotIdx, slot: slotStart, subject, type, time, room });
@@ -1450,7 +1744,7 @@
     function addNote() {
       const title = document.getElementById("note-title").value.trim();
       const body = document.getElementById("note-body").value.trim();
-      if (!title && !body) return alert("اكتب عنواناً أو ملاحظة أولاً!");
+      if (!title && !body) return showToast("⚠️ اكتب عنواناً أو ملاحظة أولاً!");
 
       notes.unshift({
         id: Date.now(),
@@ -1461,6 +1755,7 @@
       document.getElementById("note-title").value = "";
       document.getElementById("note-body").value = "";
       saveData();
+      showToast("✅ تم حفظ الملاحظة");
     }
 
     function deleteNote(id) {
@@ -1496,7 +1791,7 @@
       const exam = parseFloat(document.getElementById("gr-exam").value);
 
       if (!name || isNaN(coef) || coef <= 0 || isNaN(exam)) {
-        return alert("أدخل اسم المادة، المعامل، ونقطة الامتحان!");
+        return showToast("⚠️ أدخل اسم المادة، المعامل، ونقطة الامتحان!");
       }
 
       const hasTd = tdRaw !== "" && !isNaN(parseFloat(tdRaw));
@@ -1528,7 +1823,7 @@
     }
 
     function calculateMoyenne() {
-      if (grades.length === 0) return alert("أضف مادة واحدة على الأقل أولاً!");
+      if (grades.length === 0) return showToast("⚠️ أضف مادة واحدة على الأقل أولاً!");
 
       let totalWeighted = 0;
       let totalCoef = 0;
@@ -1603,17 +1898,16 @@
     // 6. عدّاد الامتحانات
     function saveExamDate() {
       const date = document.getElementById("ex-date").value;
-      if (!date) return alert("حدد تاريخ بداية الامتحانات!");
+      if (!date) return showToast("⚠️ حدد تاريخ بداية الامتحانات!");
 
       examStartDate = date;
-      localStorage.removeItem("study_last_exam_notif");
       saveData();
       checkAllReminders();
+      showToast("⏳ تم ضبط عدّاد الامتحانات وتفعيل التذكير");
     }
 
     function clearExamDate() {
       examStartDate = "";
-      localStorage.removeItem("study_last_exam_notif");
       saveData();
     }
 
@@ -1630,37 +1924,37 @@
         return {
           daysText: `${days} يوم`,
           notifTitle: `⏳ باقي ${days} يوم على الامتحانات`,
-          remark: `الوقت راهو في صالحك! هل بدأت الدراسة والمراجعة؟ ابدا التلخيص من درك باش ما تتراكمش المواد.`
+          remark: `الوقت راهو في صالحك! ابدا التلخيص من درك باش ما تتراكمش المواد.`
         };
       } else if (days >= 7) {
         return {
           daysText: `${days} أيام`,
           notifTitle: `📚 باقي ${days} أيام على بداية الامتحانات`,
-          remark: `العدّ التنازلي بدا! هل بدأت المراجعة بجدية؟ نظّم برنامجك وتأكّد أنك فاهم الدروس.`
+          remark: `العدّ التنازلي بدا! نظّم برنامجك وتأكّد أنك فاهم الدروس.`
         };
       } else if (days >= 3) {
         return {
           daysText: `${days} أيام`,
           notifTitle: `⚠️ باقي ${days} أيام برك على الامتحانات!`,
-          remark: `ما بقاش بزااف! هل أنهيت مراجعة المواد الأساسية؟ ركّز على حلّ الـ TD والامتحانات السابقة.`
+          remark: `ما بقاش بزااف! ركّز على حلّ الـ TD والامتحانات السابقة.`
         };
       } else if (days === 2) {
         return {
           daysText: `يومين`,
           notifTitle: `🚨 باقي يومين على بداية الامتحانات!`,
-          remark: `اللمسات الأخيرة! هل أنهيت كل المواد؟ راجع الملخصات والنقاط الصعبة برك.`
+          remark: `اللمسات الأخيرة! راجع الملخصات والنقاط الصعبة برك.`
         };
       } else if (days === 1) {
         return {
           daysText: `غداً!`,
           notifTitle: `🔥 غداً بداية الامتحانات!`,
-          remark: `غداً تنطلق الامتحانات! دير مراجعة خفيفة، وجّد أدواتك، وارقد بكري باش تركز.`
+          remark: `غداً تنطلق الامتحانات! دير مراجعة خفيفة، وجّد أدواتك، وارقد بكري.`
         };
       } else {
         return {
           daysText: `اليوم! 🔥`,
           notifTitle: `🎯 اليوم بداية الامتحانات!`,
-          remark: `اليوم تنطلق الامتحانات — توكّل على الله، اقرأ الأسئلة بعقل، وبالتوفيق إن شاء الله!`
+          remark: `اليوم تنطلق الامتحانات — توكّل على الله وبالتوفيق إن شاء الله!`
         };
       }
     }
@@ -1686,7 +1980,7 @@
         } else {
           previewEl.textContent = "بدأت!";
           heroDays.textContent = "انطلقت 📚";
-          heroRemark.textContent = "فترة الامتحانات بدأت! بالتوفيق في جميع المواد، تقدر تحدّث التاريخ للفصل الجاي وقت ما تحب.";
+          heroRemark.textContent = "فترة الامتحانات بدأت! بالتوفيق في جميع المواد.";
         }
       } else {
         previewEl.textContent = "--";
@@ -1697,7 +1991,7 @@
       }
     }
 
-    // 7. المهام والواجبات + الإشعارات اليومية
+    // 7. المهام والواجبات + مركز التنبيهات الذكي داخل التطبيق
     function toggleTaskForm() {
       const form = document.getElementById("task-form-box");
       const btn = document.getElementById("toggle-task-btn");
@@ -1709,7 +2003,7 @@
     function addTask() {
       const title = document.getElementById("task-title").value.trim();
       const date = document.getElementById("task-date").value;
-      if (!title || !date) return alert("أدخل اسم الواجب وتاريخ التسليم!");
+      if (!title || !date) return showToast("⚠️ أدخل اسم الواجب وتاريخ التسليم!");
 
       tasks.push({ id: Date.now(), title, date, done: false });
       document.getElementById("task-title").value = "";
@@ -1717,6 +2011,7 @@
       document.getElementById("toggle-task-btn").textContent = "+ واجب";
       saveData();
       checkAllReminders();
+      showToast("📝 تم إضافة الواجب وتفعيل التذكير");
     }
 
     function toggleTaskDone(id) {
@@ -1768,20 +2063,87 @@
       }).join("");
     }
 
-    function enableNotifications() {
-      if (!("Notification" in window)) {
-        return alert("المعاينة الحالية لا تدعم إشعارات النظام (ستعمل في Chrome أو بعد تحويله لـ APK).");
-      }
-      Notification.requestPermission().then(perm => {
-        if (perm === "granted") {
-          new Notification("UniDay", { body: "تم تفعيل إشعارات الواجبات والامتحانات بنجاح! 🔔" });
-          localStorage.removeItem("study_last_exam_notif");
-          checkAllReminders();
-        }
+    function buildActiveNotifications() {
+      const list = [];
+      const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
+      urgentTasks.forEach(t => {
+        const dLeft = getDaysLeft(t.date);
+        const when = dLeft < 0 ? "متأخر!" : (dLeft === 0 ? "التسليم اليوم!" : "التسليم غداً!");
+        list.push({
+          type: "urgent",
+          title: `⚠️ واجب: ${t.title}`,
+          body: `${when} (${t.date})`
+        });
       });
+
+      if (examStartDate) {
+        const diff = getDaysLeft(examStartDate);
+        if (diff >= 0) {
+          const info = getExamMotivation(diff);
+          list.push({
+            type: "warn",
+            title: info.notifTitle,
+            body: info.remark
+          });
+        }
+      }
+
+      const today = new Date().getDay();
+      const todayCount = schedule.filter(c => Number(c.day) === today).length;
+      if (todayCount > 0) {
+        list.push({
+          type: "info",
+          title: `📚 برنامج اليوم (${DAYS[today]})`,
+          body: `لديك ${todayCount} حصص مبرمجة اليوم.`
+        });
+      }
+
+      return list;
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notif-badge");
+      if (!badge) return;
+      const items = buildActiveNotifications();
+      if (items.length > 0) {
+        badge.textContent = items.length;
+        badge.style.display = "flex";
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function openNotifModal() {
+      // طلب إذن إشعارات النظام بصمت فقط إن كان المتصفح يدعمها (بدون إظهار alert أبداً)
+      if ("Notification" in window && Notification.permission === "default") {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+
+      const items = buildActiveNotifications();
+      const container = document.getElementById("notif-modal-list");
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:18px 8px; color:var(--muted); font-size:0.86rem; line-height:1.6;">
+            🎉 لا توجد تنبيهات عاجلة حالياً.<br>
+            سيتم تنبيهك هنا تلقائياً عند اقتراب موعد تسليم واجب أو اقتراب الامتحانات.
+          </div>
+        `;
+      } else {
+        container.innerHTML = items.map(n => `
+          <div class="notif-card-item ${n.type}">
+            <div style="font-weight:bold; font-size:0.9rem; color:#f8fafc; margin-bottom:3px;">${n.title}</div>
+            <div style="font-size:0.8rem; color:#cbd5e1; line-height:1.4;">${n.body}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("notif-overlay").style.display = "flex";
+      pushOverlayHistory("notif-overlay");
     }
 
     function checkAllReminders() {
+      updateNotificationBadge();
       const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
       const banner = document.getElementById("urgent-banner");
 
@@ -1791,24 +2153,10 @@
         banner.innerHTML = `⚠️ <strong>تذكير واجبات قريبة:</strong> ${names}`;
 
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("⚠️ موعد تسليم واجب قريب!", { body: `لم تنجز بعد: ${names}` });
+          try { new Notification("⚠️ موعد تسليم واجب قريب!", { body: `لم تنجز بعد: ${names}` }); } catch (e) {}
         }
       } else {
         banner.style.display = "none";
-      }
-
-      const todayKey = new Date().toISOString().split("T")[0];
-      const lastExamNotif = localStorage.getItem("study_last_exam_notif");
-
-      if (examStartDate && lastExamNotif !== todayKey) {
-        const diff = getDaysLeft(examStartDate);
-        if (diff >= 0) {
-          const info = getExamMotivation(diff);
-          if ("Notification" in window && Notification.permission === "granted") {
-            new Notification(info.notifTitle, { body: info.remark });
-            localStorage.setItem("study_last_exam_notif", todayKey);
-          }
-        }
       }
     }
 
@@ -1818,6 +2166,9 @@
       resetPassword,
       manualSync,
       logout,
+      openAdminModal,
+      loadAdminUsers,
+      filterAdminUsers,
       openProfileModal,
       handleProfileImage,
       removeProfileImage,
@@ -1848,7 +2199,7 @@
       addTask,
       toggleTaskDone,
       deleteTask,
-      enableNotifications
+      openNotifModal
     });
   </script>
 </body>
