@@ -1601,10 +1601,18 @@
 
         if (snap.exists()) {
           const cloudData = snap.data();
+          const rawTasks = Array.isArray(cloudData.tasks) ? cloudData.tasks : [];
+          const hadExpired = rawTasks.some(t => getDaysLeft(t.date) < 0);
+
           applyStateObject(cloudData);
-          localStorage.setItem(cacheKey, JSON.stringify(cloudData));
+          localStorage.setItem(cacheKey, JSON.stringify({ ...cloudData, tasks }));
           renderAll();
-          setSyncStatus("☁️ متزامن");
+
+          if (hadExpired) {
+            await saveData();
+          } else {
+            setSyncStatus("☁️ متزامن");
+          }
 
           if (!cloudData.email && user.email) {
             await setDoc(userRef, { email: user.email }, { merge: true });
@@ -1642,7 +1650,8 @@
         ? data.timeSlots.map(s => ({ ...s }))
         : DEFAULT_SLOTS.map(s => ({ ...s }));
       schedule = Array.isArray(data.schedule) ? [...data.schedule] : [];
-      tasks = Array.isArray(data.tasks) ? [...data.tasks] : [];
+      // حذف تلقائي لأي واجب فات وقته (أمس أو أقدم)
+      tasks = Array.isArray(data.tasks) ? data.tasks.filter(t => getDaysLeft(t.date) >= 0) : [];
       notes = Array.isArray(data.notes) ? [...data.notes] : [];
       grades = Array.isArray(data.grades) ? [...data.grades] : [];
       lastMoyenne = data.lastMoyenne || "";
@@ -1650,6 +1659,7 @@
     }
 
     async function saveData() {
+      tasks = tasks.filter(t => getDaysLeft(t.date) >= 0);
       renderAll();
       const activeUid = currentUser?.uid || offlineSession?.uid;
       const activeEmail = currentUser?.email || offlineSession?.email || "";
@@ -1771,7 +1781,7 @@
         const email = u.email || "بريد غير مسجل";
         const uni = u.profile?.uni || "الجامعة غير محددة";
         const classesCount = Array.isArray(u.schedule) ? u.schedule.length : 0;
-        const tasksCount = Array.isArray(u.tasks) ? u.tasks.length : 0;
+        const tasksCount = Array.isArray(u.tasks) ? u.tasks.filter(t => getDaysLeft(t.date) >= 0).length : 0;
         const lastDate = u.updatedAt ? u.updatedAt.split("T")[0] : "---";
         const pushTag = u.fcmToken ? " • 🔔" : "";
         return `
@@ -2303,11 +2313,14 @@
     }
 
     function getDaysLeft(dateStr) {
+      if (!dateStr) return 0;
+      const parts = String(dateStr).split("-");
+      if (parts.length !== 3) return 0;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const target = new Date(dateStr);
+      const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       target.setHours(0, 0, 0, 0);
-      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
     function getExamMotivation(days) {
@@ -2395,6 +2408,7 @@
       const title = document.getElementById("task-title").value.trim();
       const date = document.getElementById("task-date").value;
       if (!title || !date) return showToast("⚠️ أدخل اسم الواجب وتاريخ التسليم!");
+      if (getDaysLeft(date) < 0) return showToast("⚠️ لا يمكن إضافة واجب بتاريخ قديم!");
       tasks.push({ id: Date.now(), title, date, done: false });
       document.getElementById("task-title").value = "";
       document.getElementById("task-form-box").style.display = "none";
@@ -2417,20 +2431,22 @@
     }
 
     function isUrgent(dateStr) {
-      return getDaysLeft(dateStr) <= 2;
+      const d = getDaysLeft(dateStr);
+      return d >= 0 && d <= 2;
     }
 
     function renderTasks() {
       const list = document.getElementById("tasks-list");
-      const pendingCount = tasks.filter(t => !t.done).length;
+      const activeTasks = tasks.filter(t => getDaysLeft(t.date) >= 0);
+      const pendingCount = activeTasks.filter(t => !t.done).length;
       document.getElementById("tasks-pending-badge").textContent = `${pendingCount} متبقية`;
 
-      if (tasks.length === 0) {
+      if (activeTasks.length === 0) {
         list.innerHTML = `<p style="color:#c7d2fe; font-size:0.84rem; text-align:center; opacity:0.85; padding:6px 0;">لا توجد واجبات حالياً — اضغط على "+ واجب" للإضافة.</p>`;
         return;
       }
 
-      const sorted = [...tasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
+      const sorted = [...activeTasks].sort((a, b) => a.done - b.done || a.date.localeCompare(b.date));
       list.innerHTML = sorted.map(t => {
         const urgent = !t.done && isUrgent(t.date);
         return `
@@ -2458,7 +2474,7 @@
       const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
       urgentTasks.forEach(t => {
         const dLeft = getDaysLeft(t.date);
-        const when = dLeft < 0 ? "متأخر!" : (dLeft === 0 ? "التسليم اليوم!" : (dLeft === 1 ? "التسليم غداً!" : "التسليم بعد غد!"));
+        const when = dLeft === 0 ? "التسليم اليوم!" : (dLeft === 1 ? "التسليم غداً!" : "التسليم بعد غد!");
         list.push({
           type: "urgent",
           title: `⚠️ واجب: ${t.title}`,
@@ -2536,6 +2552,14 @@
         banner.style.display = "none";
       }
     }
+
+    // فحص دوري كل دقيقة لحذف أي واجب انتهى وقته تلقائياً عند منتصف الليل
+    setInterval(() => {
+      if (tasks.some(t => getDaysLeft(t.date) < 0)) {
+        saveData();
+        checkAllReminders();
+      }
+    }, 60000);
 
     Object.assign(window, {
       switchAuthMode,
