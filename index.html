@@ -45,7 +45,7 @@
     }
     .inapp-toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* ===== شاشة تنزيل وتثبيت التطبيق (زوز أزرار مباشرة) ===== */
+    /* ===== شاشة تثبيت التطبيق عند مسح كود QR ===== */
     #qr-download-screen {
       display: none; position: fixed; inset: 0; z-index: 500;
       background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
@@ -54,50 +54,37 @@
     }
     .dl-card {
       width: 100%; max-width: 390px; background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155; border-radius: 28px; padding: 28px 20px;
+      border: 1px solid #334155; border-radius: 28px; padding: 30px 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       display: flex; flex-direction: column; align-items: center;
     }
     .dl-app-icon {
-      width: 104px; height: 104px; border-radius: 26px;
+      width: 108px; height: 108px; border-radius: 26px;
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       border: 3px solid #60a5fa;
       display: flex; align-items: center; justify-content: center;
-      font-size: 3.2rem; margin-bottom: 14px;
+      font-size: 3.3rem; margin-bottom: 16px;
       box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
     }
     .dl-title { font-size: 1.7rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
-    .dl-subtitle { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 22px; }
+    .dl-subtitle { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 24px; }
 
-    .dl-btn-stack {
-      width: 100%; display: flex; flex-direction: column; gap: 12px;
-    }
     .dl-btn-primary {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; padding: 15px 18px; border-radius: 18px; border: none;
+      width: 100%; padding: 16px 20px; border-radius: 999px; border: none;
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff; cursor: pointer;
-      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.38);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.4);
       transition: transform 0.15s ease;
     }
     .dl-btn-primary:active { transform: scale(0.97); }
-    .dl-btn-main-text { font-size: 1.08rem; font-weight: 800; }
-    .dl-btn-sub-text { font-size: 0.74rem; color: rgba(255,255,255,0.9); margin-top: 3px; font-weight: 600; }
-
-    .dl-btn-secondary {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; padding: 14px 18px; border-radius: 18px;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      border: 1px solid #60a5fa; color: #ffffff; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
-      transition: transform 0.15s ease;
-    }
-    .dl-btn-secondary:active { transform: scale(0.97); }
+    .dl-btn-main-text { font-size: 1.12rem; font-weight: 800; }
+    .dl-btn-sub-text { font-size: 0.76rem; color: #94a3b8; margin-top: 10px; font-weight: 600; }
 
     .dl-compact-bar {
-      display: none; margin-top: 14px; width: 100%;
+      display: none; margin-top: 16px; width: 100%; text-align: right;
       background: rgba(15, 23, 42, 0.85); border: 1px solid #38bdf8;
-      border-radius: 14px; padding: 11px 12px; font-size: 0.82rem; color: #e0f2fe; line-height: 1.6;
+      border-radius: 14px; padding: 11px 13px; font-size: 0.82rem; color: #e0f2fe; line-height: 1.65;
     }
     .dl-web-link {
       margin-top: 18px; background: none; border: none; color: #93c5fd;
@@ -543,7 +530,7 @@
   <!-- إشعار علوي سريع داخل التطبيق -->
   <div id="inapp-toast" class="inapp-toast"></div>
 
-  <!-- 0. شاشة تنزيل وتثبيت التطبيق (زوز أزرار مباشرة) -->
+  <!-- 0. شاشة تثبيت التطبيق عند مسح كود QR -->
   <div id="qr-download-screen">
     <div class="dl-card">
       <div class="dl-app-icon">🎓</div>
@@ -552,21 +539,13 @@
         تطبيق الطالب الجامعي لمعرفة الحصة القادمة والقاعة حتى <strong>بدون إنترنت</strong>، مع إشعارات تلقائية للواجبات والامتحانات.
       </div>
 
-      <div class="dl-btn-stack">
-        <!-- الزر 1: تثبيت مباشر (Android & iPhone + إشعارات) -->
-        <button id="btn-instant-install" class="dl-btn-primary" onclick="handleInstantInstall()">
-          <span class="dl-btn-main-text">⚡ تثبيت التطبيق مباشرة</span>
-          <span class="dl-btn-sub-text">Android &amp; iPhone • يدعم الإشعارات والعمل أوفلاين</span>
-        </button>
+      <!-- زر التثبيت المباشر الوحيد (Android & iPhone + إشعارات + أوفلاين) -->
+      <button id="btn-instant-install" class="dl-btn-primary" onclick="handleInstantInstall()">
+        <span class="dl-btn-main-text">⚡ تثبيت التطبيق الآن</span>
+      </button>
+      <div class="dl-btn-sub-text">Android &amp; iPhone • يدعم الإشعارات والعمل أوفلاين</div>
 
-        <!-- الزر 2: تحميل ملف APK مباشر للأندرويد -->
-        <button id="btn-apk-download" class="dl-btn-secondary" onclick="handleApkDownload()">
-          <span class="dl-btn-main-text">⬇️ تنزيل ملف APK للأندرويد</span>
-          <span class="dl-btn-sub-text">تحميل مباشر كملف تطبيق على الهاتف</span>
-        </button>
-      </div>
-
-      <!-- يظهر فقط عند الحاجة لتوجيه المستخدم -->
+      <!-- يظهر فقط لمستخدمي آيفون أو عند الحاجة -->
       <div id="dl-compact-bar" class="dl-compact-bar"></div>
 
       <button class="dl-web-link" onclick="closeDownloadScreen()">
@@ -1014,7 +993,7 @@
     <div id="admin-users-list"></div>
   </div>
 
-  <!-- التحكم الذكي في زوز أزرار التثبيت والتنزيل -->
+  <!-- نظام التثبيت الفوري للأندرويد والآيفون -->
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {});
@@ -1030,16 +1009,14 @@
 
     function openDownloadScreen() {
       const bar = document.getElementById("dl-compact-bar");
-      const apkBtn = document.getElementById("btn-apk-download");
       bar.style.display = "none";
 
       if (isIOSDevice) {
-        apkBtn.style.display = "none";
         bar.style.display = "block";
-        bar.innerHTML = `🍎 <strong>للتثبيت على الآيفون:</strong> اضغط على <strong>(⬆️)</strong> في الأسفل ثم <strong>«إضافة إلى الشاشة الرئيسية ➕»</strong>.`;
+        bar.innerHTML = `🍎 <strong>للتثبيت على الآيفون:</strong> اضغط على زر المشاركة <strong>(⬆️)</strong> في الأسفل ثم اختر <strong>«إضافة إلى الشاشة الرئيسية ➕»</strong>.`;
       } else if (isInAppBrowser) {
         bar.style.display = "block";
-        bar.innerHTML = `⚠️ اضغط على <strong>(⋮)</strong> في الأعلى واختر <strong>«الفتح في Chrome»</strong> ليبدأ التثبيت مباشرة.`;
+        bar.innerHTML = `⚠️ اضغط على <strong>(⋮)</strong> في الأعلى واختر <strong>«الفتح في Chrome»</strong> ليظهر زر التثبيت وتعمل الإشعارات.`;
       }
 
       document.getElementById("qr-download-screen").style.display = "flex";
@@ -1074,43 +1051,19 @@
 
       const btn = document.getElementById("btn-instant-install");
       const mainText = btn.querySelector(".dl-btn-main-text");
-      mainText.textContent = "⏳ جاري فتح نافذة التثبيت...";
+      mainText.textContent = "⏳ جاري التثبيت...";
       waitingForPrompt = true;
 
       setTimeout(() => {
         if (!waitingForPrompt) return;
         waitingForPrompt = false;
-        mainText.textContent = "⚡ تثبيت التطبيق مباشرة";
+        mainText.textContent = "⚡ تثبيت التطبيق الآن";
         const bar = document.getElementById("dl-compact-bar");
         if (bar) {
           bar.style.display = "block";
-          bar.innerHTML = `📲 إذا لم تفتح النافذة تلقائياً: اضغط على <strong>(⋮)</strong> في أعلى المتصفح واختر <strong>«تثبيت التطبيق»</strong> (أو <strong>Installer l'application</strong>).`;
+          bar.innerHTML = `📲 اضغط على <strong>(⋮)</strong> في أعلى المتصفح واختر <strong>«تثبيت التطبيق»</strong> (أو <strong>Installer l'application</strong>).`;
         }
-      }, 2000);
-    }
-
-    async function handleApkDownload() {
-      const btn = document.getElementById("btn-apk-download");
-      const mainText = btn.querySelector(".dl-btn-main-text");
-      mainText.textContent = "⏳ جاري تجهيز الملف...";
-
-      try {
-        const check = await fetch("./UniDay.apk", { method: "HEAD" });
-        if (check.ok) {
-          mainText.textContent = "✅ بدأ تنزيل UniDay.apk";
-          const link = document.createElement("a");
-          link.href = "./UniDay.apk";
-          link.download = "UniDay.apk";
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => { mainText.textContent = "⬇️ تنزيل ملف APK للأندرويد"; }, 3000);
-          return;
-        }
-      } catch (e) {}
-
-      mainText.textContent = "⬇️ تنزيل ملف APK للأندرويد";
-      handleInstantInstall();
+      }, 1800);
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1123,7 +1076,7 @@
       if (waitingForPrompt) {
         waitingForPrompt = false;
         const btn = document.getElementById("btn-instant-install");
-        if (btn) btn.querySelector(".dl-btn-main-text").textContent = "⚡ تثبيت التطبيق مباشرة";
+        if (btn) btn.querySelector(".dl-btn-main-text").textContent = "⚡ تثبيت التطبيق الآن";
         const bar = document.getElementById("dl-compact-bar");
         if (bar) bar.style.display = "none";
         handleInstantInstall();
