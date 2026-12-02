@@ -29,7 +29,6 @@
       --muted: #94a3b8;
       --border: #334155;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 24px; }
 
@@ -53,8 +52,11 @@
       flex-direction: column; align-items: center; justify-content: center; text-align: center;
     }
     .dl-card {
-      width: 100%; max-width: 390px; background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #334155; border-radius: 28px; padding: 30px 22px;
+      width: 100%; max-width: 390px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      border-radius: 28px;
+      padding: 30px 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       display: flex; flex-direction: column; align-items: center;
     }
@@ -68,7 +70,6 @@
     }
     .dl-title { font-size: 1.7rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
     .dl-subtitle { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 24px; }
-
     .dl-btn-primary {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       width: 100%; padding: 16px 20px; border-radius: 999px; border: none;
@@ -80,11 +81,11 @@
     .dl-btn-primary:active { transform: scale(0.97); }
     .dl-btn-main-text { font-size: 1.12rem; font-weight: 800; }
     .dl-btn-sub-text { font-size: 0.76rem; color: #94a3b8; margin-top: 10px; font-weight: 600; }
-
     .dl-compact-bar {
       display: none; margin-top: 16px; width: 100%; text-align: right;
       background: rgba(15, 23, 42, 0.85); border: 1px solid #38bdf8;
-      border-radius: 14px; padding: 11px 13px; font-size: 0.82rem; color: #e0f2fe; line-height: 1.65;
+      border-radius: 14px; padding: 11px 13px;
+      font-size: 0.82rem; color: #e0f2fe; line-height: 1.65;
     }
     .dl-web-link {
       margin-top: 18px; background: none; border: none; color: #93c5fd;
@@ -102,18 +103,17 @@
     }
     .login-box h1 { font-size: 1.75rem; margin-bottom: 4px; color: #93c5fd; }
     .login-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; line-height: 1.45; }
-
     .auth-tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       background: #0f172a; padding: 5px; border-radius: 12px; margin-bottom: 16px;
       border: 1px solid var(--border);
     }
     .auth-tab {
-      background: transparent; border: none; color: var(--muted); padding: 9px;
-      border-radius: 9px; font-weight: bold; font-size: 0.88rem; cursor: pointer; transition: 0.2s;
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-weight: bold; font-size: 0.88rem; cursor: pointer;
+      transition: 0.2s;
     }
     .auth-tab.active { background: var(--primary); color: #ffffff; }
-
     .auth-fields { display: flex; flex-direction: column; gap: 11px; text-align: right; }
     .safe-note {
       background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
@@ -127,15 +127,14 @@
     }
     .submit-auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .submit-auth-btn:active:not(:disabled) { transform: scale(0.98); }
-
     .forgot-link {
       background: none; border: none; color: #93c5fd; font-size: 0.8rem;
       cursor: pointer; text-align: left; padding: 2px 0; text-decoration: underline;
     }
     .auth-msg {
-      margin-top: 12px; font-size: 0.82rem; color: #fca5a5; line-height: 1.45;
-      display: none; text-align: right; background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35); padding: 9px 11px; border-radius: 10px;
+      margin-top: 12px; font-size: 0.82rem; color: #fca5a5; line-height: 1.45; display: none;
+      text-align: right; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 9px 11px; border-radius: 10px;
     }
     .auth-msg.success {
       color: #6ee7b7; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4);
@@ -143,9 +142,7 @@
 
     /* الواجهة الرئيسية */
     #app-screen { display: none; padding: 16px; max-width: 520px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;
-    }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .header-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     header h2 { font-size: 1.3rem; color: #f8fafc; }
     .sync-pill {
@@ -156,28 +153,22 @@
     .sync-pill:active { transform: scale(0.94); }
     .date-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
     .install-header-btn {
       display: inline-flex; align-items: center; gap: 4px;
-      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
-      border: 1px solid #34d399; padding: 6px 10px; border-radius: 10px;
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff; border: 1px solid #34d399;
+      padding: 6px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
     .install-header-btn:active { transform: scale(0.95); }
-
     .admin-btn {
       display: none; align-items: center; gap: 4px;
-      background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b4b;
-      border: 1px solid #fde68a; padding: 6px 10px; border-radius: 10px;
-      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1e1b4b; border: 1px solid #fde68a;
+      padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
     }
     .admin-btn:active { transform: scale(0.95); }
-
-    .logout-btn {
-      background: transparent; border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; cursor: pointer;
-    }
+    .logout-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 6px 10px; border-radius: 10px; font-size: 0.78rem; cursor: pointer; }
 
     /* شريط البروفيل الشخصي */
     .profile-bar {
@@ -190,18 +181,14 @@
     .profile-avatar {
       width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--primary); background: #0f172a;
-      display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
     }
     .profile-info { min-width: 0; }
     .profile-name { font-weight: 700; font-size: 0.98rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .profile-uni { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .profile-edit-tag { font-size: 0.75rem; color: #93c5fd; background: rgba(59,130,246,0.15); padding: 4px 9px; border-radius: 8px; flex-shrink: 0; }
-
-    .avatar-preview-row {
-      display: flex; align-items: center; gap: 12px;
-      background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 12px;
-      border: 1px solid var(--border);
-    }
+    .avatar-preview-row { display: flex; align-items: center; gap: 12px; background: rgba(15, 23, 42, 0.5); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
 
     .clickable { cursor: pointer; }
     .clickable:active { transform: scale(0.96); }
@@ -209,71 +196,44 @@
     /* 1. البطاقة الذكية الكبيرة */
     .hero-card {
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e3a8a 100%);
-      border: 1px solid #60a5fa;
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 14px;
+      border: 1px solid #60a5fa; border-radius: 22px; padding: 20px; margin-bottom: 14px;
       box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
       display: flex; flex-direction: column; gap: 12px;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: center; }
     .hero-label { font-size: 0.82rem; color: rgba(255, 255, 255, 0.85); font-weight: 600; }
-    .badge {
-      display: inline-block; padding: 5px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: bold;
-      background: rgba(255, 255, 255, 0.2); color: #ffffff; backdrop-filter: blur(4px);
-    }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 10px; font-size: 0.78rem; font-weight: bold; background: rgba(255, 255, 255, 0.2); color: #ffffff; backdrop-filter: blur(4px); }
     .smart-subject { font-size: 1.7rem; font-weight: 800; color: #ffffff; }
     .hero-meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .meta-pill {
-      background: rgba(15, 23, 42, 0.32); border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 7px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 600;
-      color: #ffffff; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .meta-pill { background: rgba(15, 23, 42, 0.32); border: 1px solid rgba(255, 255, 255, 0.18); padding: 7px 14px; border-radius: 12px; font-size: 0.88rem; font-weight: 600; color: #ffffff; display: inline-flex; align-items: center; gap: 6px; }
 
     /* ===== بطاقة المهام والواجبات ===== */
     .tasks-card {
       background: linear-gradient(145deg, #312e81 0%, #1e1b4b 100%);
-      border: 1px solid #818cf8;
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border: 1px solid #818cf8; border-radius: 20px; padding: 16px; margin-bottom: 16px;
       box-shadow: 0 10px 24px rgba(49, 46, 129, 0.4);
     }
-    .tasks-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 12px;
-    }
+    .tasks-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .tasks-title-wrap { display: flex; align-items: center; gap: 8px; }
     .tasks-title-wrap h3 { font-size: 1.05rem; color: #ffffff; }
-    .tasks-count-pill {
-      background: rgba(255, 255, 255, 0.18); color: #e0e7ff;
-      font-size: 0.72rem; font-weight: bold; padding: 3px 9px; border-radius: 20px;
-    }
+    .tasks-count-pill { background: rgba(255, 255, 255, 0.18); color: #e0e7ff; font-size: 0.72rem; font-weight: bold; padding: 3px 9px; border-radius: 20px; }
     .tasks-header-btns { display: flex; align-items: center; gap: 6px; }
     .notif-icon-btn {
-      position: relative;
-      background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.5);
-      width: 36px; height: 36px; border-radius: 10px; font-size: 1rem;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      position: relative; background: rgba(245, 158, 11, 0.2); color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.5); width: 36px; height: 36px;
+      border-radius: 10px; font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .notif-badge {
       position: absolute; top: -5px; right: -5px;
-      background: var(--danger); color: #ffffff; font-size: 0.65rem; font-weight: 800;
-      min-width: 17px; height: 17px; border-radius: 99px; padding: 0 4px;
+      background: var(--danger); color: #ffffff;
+      font-size: 0.65rem; font-weight: 800; min-width: 17px; height: 17px;
+      border-radius: 99px; padding: 0 4px;
       display: none; align-items: center; justify-content: center;
       border: 1.5px solid #1e1b4b;
     }
-    .toggle-task-form-btn {
-      background: #6366f1; color: #ffffff; border: 1px solid #a5b4fc;
-      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; cursor: pointer;
-    }
+    .toggle-task-form-btn { background: #6366f1; color: #ffffff; border: 1px solid #a5b4fc; padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
     .toggle-task-form-btn:active { transform: scale(0.95); }
-
-    .task-form {
-      display: none; flex-direction: column; gap: 10px; margin-bottom: 14px;
-      background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(129, 140, 248, 0.35);
-      padding: 12px; border-radius: 14px;
-    }
+    .task-form { display: none; flex-direction: column; gap: 10px; margin-bottom: 14px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(129, 140, 248, 0.35); padding: 12px; border-radius: 14px; }
     .task-row { display: flex; gap: 8px; align-items: flex-end; }
     .field-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
     .field-label { font-size: 0.78rem; color: #c7d2fe; padding-right: 2px; }
@@ -283,10 +243,7 @@
       padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; width: 100%;
     }
     textarea { resize: vertical; min-height: 90px; }
-    .btn {
-      background: var(--primary); color: white; border: none; padding: 10px 14px;
-      border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.85rem;
-    }
+    .btn { background: var(--primary); color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
     .btn-accent { background: var(--accent); color: #064e3b; }
     .btn-purple { background: var(--purple); color: white; }
     .btn-cyan { background: var(--cyan); color: #083344; }
@@ -297,34 +254,21 @@
     .task-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: rgba(15, 23, 42, 0.55); padding: 11px 12px; border-radius: 12px; margin-bottom: 8px;
-      border: 1px solid rgba(129, 140, 248, 0.25);
-      border-right: 4px solid #818cf8; transition: 0.2s;
+      border: 1px solid rgba(129, 140, 248, 0.25); border-right: 4px solid #818cf8; transition: 0.2s;
     }
     .task-item:last-child { margin-bottom: 0; }
     .task-item.urgent { border-right-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
     .task-item.done { border-right-color: var(--accent); background: rgba(16, 185, 129, 0.16); }
-    .done-badge {
-      display: inline-block; background: rgba(16, 185, 129, 0.25); color: #6ee7b7;
-      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; margin-right: 6px; font-weight: bold;
-    }
+    .done-badge { display: inline-block; background: rgba(16, 185, 129, 0.25); color: #6ee7b7; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; margin-right: 6px; font-weight: bold; }
     .task-info { flex: 1; }
     .task-title { font-weight: bold; font-size: 0.94rem; color: #ffffff; }
     .task-date { font-size: 0.76rem; color: #c7d2fe; margin-top: 3px; }
     .task-actions { display: flex; gap: 6px; }
-    .done-btn {
-      background: var(--accent); color: #022c22; border: none; padding: 6px 10px;
-      border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
-    }
-    .undo-btn {
-      background: rgba(255, 255, 255, 0.18); color: #ffffff; border: none; padding: 6px 10px;
-      border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
-    }
+    .done-btn { background: var(--accent); color: #022c22; border: none; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }
+    .undo-btn { background: rgba(255, 255, 255, 0.18); color: #ffffff; border: none; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }
 
     /* شريط أدواتي + زر الإضافة (+) */
-    .section-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 10px; padding: 0 2px;
-    }
+    .section-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 2px; }
     .section-title { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
     .add-widget-btn {
       background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5);
@@ -334,17 +278,9 @@
     .add-widget-btn:active { transform: scale(0.92); background: var(--primary); color: white; }
 
     /* صف البطاقات الأساسية */
-    .sub-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;
-    }
-    .extra-grid {
-      display: none; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px;
-    }
-    .mini-card {
-      height: 114px; border-radius: 16px; padding: 12px 8px;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-    }
+    .sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    .extra-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .mini-card { height: 114px; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
     .card-green { background: linear-gradient(135deg, #059669 0%, #064e3b 100%); border: 1px solid #34d399; }
     .card-amber { background: linear-gradient(135deg, #d97706 0%, #78350f 100%); border: 1px solid #fbbf24; }
     .card-purple { background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%); border: 1px solid #c084fc; }
@@ -355,104 +291,52 @@
     .mini-title { font-size: 0.78rem; font-weight: bold; color: rgba(255, 255, 255, 0.92); }
 
     /* النوافذ بملء الشاشة */
-    .fullscreen-modal {
-      display: none; position: fixed; inset: 0; background: var(--bg);
-      z-index: 100; overflow-y: auto; padding: 14px;
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
-    .class-row, .note-row {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 10px;
-    }
+    .fullscreen-modal { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 100; overflow-y: auto; padding: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .class-row, .note-row { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .class-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .note-body { font-size: 0.88rem; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5; }
-    .class-type {
-      font-size: 0.75rem; font-weight: bold; padding: 3px 8px; border-radius: 6px;
-      background: rgba(59, 130, 246, 0.2); color: #93c5fd; margin-right: 6px;
-    }
-    .form-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .alert-banner {
-      display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger);
-      color: #fca5a5; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.85rem;
-    }
+    .class-type { font-size: 0.75rem; font-weight: bold; padding: 3px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; margin-right: 6px; }
+    .form-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .alert-banner { display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.85rem; }
 
     /* ===== جدول التوقيت الأسبوعي الملون ===== */
-    .timetable-wrap {
-      overflow-x: auto; border-radius: 14px; border: 1px solid var(--border);
-      background: #0b1220; padding-bottom: 6px;
-    }
-    table.timetable {
-      width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 5px;
-      direction: ltr;
-    }
-    table.timetable th {
-      background: #1e293b; color: #e2e8f0; font-size: 0.8rem; padding: 12px 6px;
-      border-radius: 8px; text-align: center; white-space: nowrap;
-    }
+    .timetable-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: #0b1220; padding-bottom: 6px; }
+    table.timetable { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 5px; direction: ltr; }
+    table.timetable th { background: #1e293b; color: #e2e8f0; font-size: 0.8rem; padding: 12px 6px; border-radius: 8px; text-align: center; white-space: nowrap; }
     table.timetable th.editable-time { cursor: pointer; border: 1px solid transparent; transition: 0.15s; }
-    table.timetable th.editable-time:hover, table.timetable th.editable-time:active {
-      border-color: #38bdf8; background: #273549;
-    }
-    table.timetable td.day-col {
-      background: #1e293b; color: #93c5fd; font-weight: bold; font-size: 0.82rem;
-      text-align: center; padding: 8px 6px; border-radius: 8px; width: 82px;
-      position: sticky; left: 0; z-index: 2;
-    }
-    table.timetable td.slot-cell {
-      background: rgba(30, 41, 59, 0.45); border: 1px dashed #334155; border-radius: 10px;
-      height: 78px; min-width: 112px; padding: 6px; vertical-align: middle; text-align: center;
-      cursor: pointer; transition: 0.15s;
-    }
+    table.timetable th.editable-time:hover, table.timetable th.editable-time:active { border-color: #38bdf8; background: #273549; }
+    table.timetable td.day-col { background: #1e293b; color: #93c5fd; font-weight: bold; font-size: 0.82rem; text-align: center; padding: 8px 6px; border-radius: 8px; width: 82px; position: sticky; left: 0; z-index: 2; }
+    table.timetable td.slot-cell { background: rgba(30, 41, 59, 0.45); border: 1px dashed #334155; border-radius: 10px; height: 78px; min-width: 112px; padding: 6px; vertical-align: middle; text-align: center; cursor: pointer; transition: 0.15s; }
     table.timetable td.slot-cell:active { transform: scale(0.96); }
     table.timetable td.slot-cell.filled { border-style: solid; border-width: 1.5px; }
     .slot-empty { color: #475569; font-size: 1.2rem; font-weight: bold; }
     .slot-subj { font-size: 0.78rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
-    .slot-type {
-      display: inline-block; font-size: 0.65rem; font-weight: bold;
-      padding: 1px 6px; border-radius: 5px; margin-top: 4px;
-      background: rgba(0,0,0,0.28); color: #fff;
-    }
+    .slot-type { display: inline-block; font-size: 0.65rem; font-weight: bold; padding: 1px 6px; border-radius: 5px; margin-top: 4px; background: rgba(0,0,0,0.28); color: #fff; }
     .slot-room { font-size: 0.68rem; color: rgba(255,255,255,0.88); margin-top: 3px; }
-
-    .legend {
-      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 0.76rem; color: var(--muted);
-    }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: 0.76rem; color: var(--muted); }
     .legend-item { display: flex; align-items: center; gap: 5px; }
     .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
     /* ===== حاسبة المعدل + بطاقة عداد الامتحانات الذكية ===== */
     .moyenne-banner, .exam-hero-banner {
-      background: linear-gradient(135deg, #0891b2, #164e63); border: 1px solid #22d3ee;
-      border-radius: 18px; padding: 18px 14px; text-align: center; margin-bottom: 14px;
+      background: linear-gradient(135deg, #0891b2, #164e63);
+      border: 1px solid #22d3ee; border-radius: 18px;
+      padding: 18px 14px; text-align: center; margin-bottom: 14px;
       transition: 0.3s;
     }
-    .exam-hero-banner {
-      background: linear-gradient(135deg, #e11d48, #881337); border-color: #fb7185;
-    }
-    .moyenne-banner.pass {
-      background: linear-gradient(135deg, #059669, #064e3b); border-color: #34d399;
-    }
-    .moyenne-banner.excellent {
-      background: linear-gradient(135deg, #d97706, #78350f); border-color: #fbbf24;
-    }
-    .moyenne-banner.fail {
-      background: linear-gradient(135deg, #dc2626, #7f1d1d); border-color: #f87171;
-    }
+    .exam-hero-banner { background: linear-gradient(135deg, #e11d48, #881337); border-color: #fb7185; }
+    .moyenne-banner.pass { background: linear-gradient(135deg, #059669, #064e3b); border-color: #34d399; }
+    .moyenne-banner.excellent { background: linear-gradient(135deg, #d97706, #78350f); border-color: #fbbf24; }
+    .moyenne-banner.fail { background: linear-gradient(135deg, #dc2626, #7f1d1d); border-color: #f87171; }
     .moyenne-val { font-size: 2.3rem; font-weight: 800; color: #ffffff; margin: 4px 0; }
     .moyenne-status {
-      display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: bold;
-      background: rgba(0, 0, 0, 0.25); color: #ffffff; margin-bottom: 6px;
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.82rem; font-weight: bold; background: rgba(0, 0, 0, 0.25); color: #ffffff;
+      margin-bottom: 6px;
     }
-    .moyenne-remark {
-      font-size: 0.88rem; color: rgba(255, 255, 255, 0.95); font-weight: 600; margin-top: 6px; line-height: 1.45;
-    }
+    .moyenne-remark { font-size: 0.88rem; color: rgba(255, 255, 255, 0.95); font-weight: 600; margin-top: 6px; line-height: 1.45; }
     .calc-btn {
       width: 100%; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800;
       background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
@@ -462,17 +346,14 @@
     .calc-btn:active { transform: scale(0.98); }
 
     /* ===== لوحة تحكم الأدمن ===== */
-    .admin-stats-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
-    }
+    .admin-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .admin-stat-box {
-      background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid #3b82f6;
-      border-radius: 16px; padding: 16px 12px; text-align: center;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid #3b82f6; border-radius: 16px; padding: 16px 12px; text-align: center;
     }
     .admin-stat-box.gold { border-color: #f59e0b; }
     .admin-stat-num { font-size: 2rem; font-weight: 800; color: #ffffff; line-height: 1.1; }
     .admin-stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 5px; font-weight: 600; }
-
     .user-admin-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 9px; display: flex; flex-direction: column; gap: 5px;
@@ -495,24 +376,35 @@
     .notif-card-item.urgent { border-right-color: var(--danger); }
     .notif-card-item.info { border-right-color: var(--primary); }
 
-    /* توقيع المطور </> Developed by A.K */
+    /* توقيع المطور </> Developed by A.K + رابط الإنستغرام */
     .ak-footer {
       margin-top: 22px; text-align: center;
-      display: flex; justify-content: center; align-items: center;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px;
     }
     .ak-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(51, 65, 85, 0.85);
-      padding: 6px 14px; border-radius: 20px; font-size: 0.74rem; color: var(--muted);
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 0.74rem; color: var(--muted);
       direction: ltr; font-family: monospace; letter-spacing: 0.3px;
     }
     .ak-code-icon { color: #60a5fa; font-weight: bold; }
     .ak-name { color: #e2e8f0; font-weight: bold; }
+    .ak-ig-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, rgba(225, 48, 108, 0.16), rgba(131, 58, 180, 0.16));
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      padding: 5px 13px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; color: #f9a8d4;
+      text-decoration: none; direction: ltr; transition: transform 0.15s ease;
+    }
+    .ak-ig-pill:active { transform: scale(0.95); }
 
     /* النوافذ المنبثقة */
     .popup-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      z-index: 200; justify-content: center; align-items: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200;
+      justify-content: center; align-items: center; padding: 16px;
     }
     .popup-box {
       background: var(--card); border: 1px solid var(--primary); border-radius: 18px;
@@ -543,6 +435,7 @@
       <button id="btn-instant-install" class="dl-btn-primary" onclick="handleInstantInstall()">
         <span class="dl-btn-main-text">⚡ تثبيت التطبيق الآن</span>
       </button>
+
       <div class="dl-btn-sub-text">Android &amp; iPhone • يدعم الإشعارات والعمل أوفلاين</div>
 
       <!-- يظهر فقط لمستخدمي آيفون أو عند الحاجة -->
@@ -555,6 +448,10 @@
 
     <div class="ak-footer" style="margin-top:18px;">
       <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+      <a href="https://www.instagram.com/abood____kh/" target="_blank" rel="noopener noreferrer" class="ak-ig-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        @abood____kh
+      </a>
     </div>
   </div>
 
@@ -598,6 +495,10 @@
 
       <div class="ak-footer" style="margin-top:18px;">
         <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+        <a href="https://www.instagram.com/abood____kh/" target="_blank" rel="noopener noreferrer" class="ak-ig-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+          @abood____kh
+        </a>
       </div>
     </div>
   </div>
@@ -691,11 +592,13 @@
         <div class="mini-num" id="daily-count">0</div>
         <div class="mini-title">حصص اليوم</div>
       </div>
+
       <div class="mini-card card-amber clickable" onclick="openWeeklyModal()">
         <span class="mini-icon">📅</span>
         <div class="mini-num" id="weekly-count">0</div>
         <div class="mini-title">التوقيت الأسبوعي</div>
       </div>
+
       <div class="mini-card card-purple clickable" onclick="openNotesModal()">
         <span class="mini-icon">📓</span>
         <div class="mini-num" id="notes-count">0</div>
@@ -710,6 +613,7 @@
         <div class="mini-num" id="moyenne-preview">--</div>
         <div class="mini-title">حساب المعدل</div>
       </div>
+
       <div id="widget-card-exams" class="mini-card card-rose clickable" style="display:none;" onclick="openExamsModal()">
         <span class="mini-icon">⏳</span>
         <div class="mini-num" id="exams-preview">--</div>
@@ -717,9 +621,13 @@
       </div>
     </div>
 
-    <!-- التوقيع الشخصي </> Developed by A.K -->
+    <!-- التوقيع الشخصي </> Developed by A.K + رابط الإنستغرام -->
     <div class="ak-footer">
       <span class="ak-pill"><span class="ak-code-icon">&lt;/&gt;</span> Developed by <span class="ak-name">A.K</span></span>
+      <a href="https://www.instagram.com/abood____kh/" target="_blank" rel="noopener noreferrer" class="ak-ig-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+        @abood____kh
+      </a>
     </div>
   </div>
 
@@ -747,7 +655,6 @@
   <div id="profile-overlay" class="popup-overlay">
     <div class="popup-box">
       <h3 style="color:#93c5fd;">👤 الملف الشخصي</h3>
-
       <div class="avatar-preview-row">
         <div id="modal-avatar-preview" class="profile-avatar">👤</div>
         <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
@@ -755,7 +662,6 @@
           <button id="remove-avatar-btn" class="btn btn-danger" style="display:none; width:fit-content;" onclick="removeProfileImage()">🗑️ حذف الصورة</button>
         </div>
       </div>
-
       <div class="field-group">
         <label class="field-label">اسم الطالب:</label>
         <input type="text" id="prof-name-input" placeholder="مثلاً: محمد أمين...">
@@ -815,15 +721,12 @@
         <button class="btn btn-outline" onclick="closeModal('weekly-modal')">رجوع</button>
       </div>
     </div>
-
     <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
       💡 اضغط على <strong>أي خانة</strong> لتعديل المادة والقاعة، واضغط على <strong>الساعة في الأعلى</strong> لتغيير أوقات الدراسة.
     </p>
-
     <div class="timetable-wrap">
       <table class="timetable" id="timetable-grid"></table>
     </div>
-
     <div class="legend">
       <span class="legend-item"><span class="dot" style="background:#2563eb;"></span> Cours (محاضرة)</span>
       <span class="legend-item"><span class="dot" style="background:#059669;"></span> TD / Tut</span>
@@ -906,7 +809,6 @@
       <h2>🧮 حساب المعدل الفصلي</h2>
       <button class="btn btn-outline" onclick="closeModal('moyenne-modal')">رجوع</button>
     </div>
-
     <div class="moyenne-banner" id="moyenne-banner">
       <div id="moyenne-status" class="moyenne-status" style="display:none;"></div>
       <div style="font-size:0.85rem; color:rgba(255,255,255,0.85);">المعدل الفصلي</div>
@@ -914,7 +816,6 @@
       <div style="font-size:0.78rem; color:rgba(255,255,255,0.8);" id="moyenne-coef-sum">أضف موادك ثم اضغط على «حساب المعدل»</div>
       <div class="moyenne-remark" id="moyenne-remark"></div>
     </div>
-
     <div class="form-box" style="border-color:var(--cyan);">
       <input type="text" id="gr-name" placeholder="اسم المادة (مثلاً: Analyse 3)...">
       <div class="task-row">
@@ -933,9 +834,7 @@
       </div>
       <button class="btn btn-cyan" onclick="addGrade()">+ إضافة المادة</button>
     </div>
-
     <button class="calc-btn" onclick="calculateMoyenne()">🧮 حساب المعدل الآن</button>
-
     <div id="grades-list"></div>
   </div>
 
@@ -1069,10 +968,12 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+
       if (!isStandaloneApp) {
         const hdrBtn = document.getElementById("header-install-btn");
         if (hdrBtn) hdrBtn.style.display = "inline-flex";
       }
+
       if (waitingForPrompt) {
         waitingForPrompt = false;
         const btn = document.getElementById("btn-instant-install");
@@ -1162,9 +1063,7 @@
     let pendingRegisterName = "";
     let currentUser = null;
     let offlineSession = null;
-    try {
-      offlineSession = JSON.parse(localStorage.getItem("uniday_last_session") || "null");
-    } catch (e) {}
+    try { offlineSession = JSON.parse(localStorage.getItem("uniday_last_session") || "null"); } catch (e) {}
 
     let userCreatedAt = "";
     let currentFcmToken = "";
@@ -1221,14 +1120,23 @@
     try { history.replaceState({ base: true }, ""); } catch (e) {}
 
     window.addEventListener("popstate", () => {
-      if (ignoreNextPop) { ignoreNextPop = false; return; }
+      if (ignoreNextPop) {
+        ignoreNextPop = false;
+        return;
+      }
       for (const pid of POPUP_IDS) {
         const el = document.getElementById(pid);
-        if (el && el.style.display === "flex") { el.style.display = "none"; return; }
+        if (el && el.style.display === "flex") {
+          el.style.display = "none";
+          return;
+        }
       }
       for (const mid of MODAL_IDS) {
         const el = document.getElementById(mid);
-        if (el && el.style.display === "block") { el.style.display = "none"; return; }
+        if (el && el.style.display === "block") {
+          el.style.display = "none";
+          return;
+        }
       }
     });
 
@@ -1268,10 +1176,7 @@
 
     function setSyncStatus(text, color = "#6ee7b7") {
       const el = document.getElementById("sync-status");
-      if (el) {
-        el.textContent = text;
-        el.style.color = color;
-      }
+      if (el) { el.textContent = text; el.style.color = color; }
     }
 
     // ===== الإقلاع الفوري من الذاكرة المحلية بدون انتظار الإنترنت =====
@@ -1453,7 +1358,6 @@
       if (!statusEl || !btnEl || !pillEl) return;
 
       const perm = ("Notification" in window) ? Notification.permission : "unsupported";
-
       if (perm === "granted" && currentFcmToken) {
         statusEl.innerHTML = "✅ <strong>إشعارات شريط الهاتف مفعّلة!</strong> ستصلك التنبيهات التلقائية فور اقتراب موعد أي واجب غير مكتمل.";
         btnEl.textContent = "🔄 تحديث ربط الإشعارات";
@@ -1594,7 +1498,6 @@
       }
 
       setSyncStatus("⏳ جاري المزامنة...", "#fcd34d");
-
       try {
         const userRef = doc(db, "users", user.uid);
         const snap = await getDoc(userRef);
@@ -1613,7 +1516,6 @@
           } else {
             setSyncStatus("☁️ متزامن");
           }
-
           if (!cloudData.email && user.email) {
             await setDoc(userRef, { email: user.email }, { merge: true });
           }
@@ -1661,6 +1563,7 @@
     async function saveData() {
       tasks = tasks.filter(t => getDaysLeft(t.date) >= 0);
       renderAll();
+
       const activeUid = currentUser?.uid || offlineSession?.uid;
       const activeEmail = currentUser?.email || offlineSession?.email || "";
       if (!activeUid) return;
@@ -1737,6 +1640,7 @@
         snap.forEach(docSnap => {
           users.push({ uid: docSnap.id, ...docSnap.data() });
         });
+
         users.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
         allAdminUsers = users;
 
@@ -1945,7 +1849,6 @@
       const now = new Date();
       const currentDay = now.getDay();
       const currentTime = now.toTimeString().slice(0, 5);
-
       let nextClass = null;
       let dayOffset = 0;
 
@@ -1960,7 +1863,6 @@
         } else if (dayClasses.length > 0) {
           nextClass = dayClasses[0];
         }
-
         if (nextClass) {
           dayOffset = offset;
           break;
@@ -2017,19 +1919,16 @@
       pushOverlayHistory("weekly-modal");
       renderTimetableGrid();
     }
-
     function openNotesModal() {
       document.getElementById("notes-modal").style.display = "block";
       pushOverlayHistory("notes-modal");
       renderNotes();
     }
-
     function openMoyenneModal() {
       document.getElementById("moyenne-modal").style.display = "block";
       pushOverlayHistory("moyenne-modal");
       renderGradesList();
     }
-
     function openExamsModal() {
       document.getElementById("exams-modal").style.display = "block";
       pushOverlayHistory("exams-modal");
@@ -2049,8 +1948,7 @@
         html += `<tr><td class="day-col">${d.ar}<br><span style="font-size:0.7rem;color:#94a3b8;">${d.en}</span></td>`;
         timeSlots.forEach((slot, sIdx) => {
           const item = schedule.find(c =>
-            Number(c.day) === d.idx &&
-            (c.slotIdx === sIdx || c.slot === slot.start || c.time === slot.start)
+            Number(c.day) === d.idx && (c.slotIdx === sIdx || c.slot === slot.start || c.time === slot.start)
           );
           if (item) {
             const col = getCellColors(item.type, item.subject);
@@ -2106,8 +2004,7 @@
       editingSlotIdx = sIdx;
       const slotStart = timeSlots[sIdx].start;
       const existing = schedule.find(c =>
-        Number(c.day) === dayIdx &&
-        (c.slotIdx === sIdx || c.slot === slotStart || c.time === slotStart)
+        Number(c.day) === dayIdx && (c.slotIdx === sIdx || c.slot === slotStart || c.time === slotStart)
       );
 
       document.getElementById("editor-title").textContent = `${DAYS[dayIdx]} (${timeSlots[sIdx].start} - ${timeSlots[sIdx].end})`;
@@ -2158,6 +2055,7 @@
       const title = document.getElementById("note-title").value.trim();
       const body = document.getElementById("note-body").value.trim();
       if (!title && !body) return showToast("⚠️ اكتب عنواناً أو ملاحظة أولاً!");
+
       notes.unshift({ id: Date.now(), title: title || "ملاحظة بدون عنوان", body, date: new Date().toLocaleDateString('ar-DZ') });
       document.getElementById("note-title").value = "";
       document.getElementById("note-body").value = "";
@@ -2196,12 +2094,14 @@
       const coef = parseFloat(document.getElementById("gr-coef").value);
       const tdRaw = document.getElementById("gr-td").value.trim();
       const exam = parseFloat(document.getElementById("gr-exam").value);
+
       if (!name || isNaN(coef) || coef <= 0 || isNaN(exam)) {
         return showToast("⚠️ أدخل اسم المادة، المعامل، ونقطة الامتحان!");
       }
       const hasTd = tdRaw !== "" && !isNaN(parseFloat(tdRaw));
       const td = hasTd ? parseFloat(tdRaw) : null;
       const avg = hasTd ? (td * 0.4 + exam * 0.6) : exam;
+
       grades.push({ id: Date.now(), name, coef, td, exam, avg });
       document.getElementById("gr-name").value = "";
       document.getElementById("gr-td").value = "";
@@ -2229,12 +2129,14 @@
 
     function calculateMoyenne() {
       if (grades.length === 0) return showToast("⚠️ أضف مادة واحدة على الأقل أولاً!");
+
       let totalWeighted = 0;
       let totalCoef = 0;
       grades.forEach(g => {
         totalWeighted += g.avg * g.coef;
         totalCoef += g.coef;
       });
+
       const val = totalWeighted / totalCoef;
       const formatted = val.toFixed(2);
       lastMoyenne = formatted;
@@ -2409,6 +2311,7 @@
       const date = document.getElementById("task-date").value;
       if (!title || !date) return showToast("⚠️ أدخل اسم الواجب وتاريخ التسليم!");
       if (getDaysLeft(date) < 0) return showToast("⚠️ لا يمكن إضافة واجب بتاريخ قديم!");
+
       tasks.push({ id: Date.now(), title, date, done: false });
       document.getElementById("task-title").value = "";
       document.getElementById("task-form-box").style.display = "none";
@@ -2471,6 +2374,7 @@
 
     function buildActiveNotifications() {
       const list = [];
+
       const urgentTasks = tasks.filter(t => !t.done && isUrgent(t.date));
       urgentTasks.forEach(t => {
         const dLeft = getDaysLeft(t.date);
@@ -2503,6 +2407,7 @@
           body: `لديك ${todayCount} حصص مبرمجة اليوم.`
         });
       }
+
       return list;
     }
 
@@ -2522,6 +2427,7 @@
       updatePushStatusUI();
       const items = buildActiveNotifications();
       const container = document.getElementById("notif-modal-list");
+
       if (items.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:14px 8px; color:var(--muted); font-size:0.84rem; line-height:1.6;">
@@ -2536,6 +2442,7 @@
           </div>
         `).join("");
       }
+
       document.getElementById("notif-overlay").style.display = "flex";
       pushOverlayHistory("notif-overlay");
     }
